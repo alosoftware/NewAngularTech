@@ -5,9 +5,15 @@ body {
 }
 
 body {
-  background: #f4f7fb;
+  background: #f5f6f8;
   color: #15244a;
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+html[data-theme='dark'] body {
+  background: #111318;
+  color: #eef1f7;
 }
 
 * {

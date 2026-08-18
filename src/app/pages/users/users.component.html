@@ -40,7 +40,7 @@
             <td>{{ row.profileName || '—' }}</td>
             <td>{{ row.loginMethod }}</td>
             <td>{{ row.isActive ? 'Attivo' : 'Disattivo' }}</td>
-            <td><button class="table-link" type="button" (click)="openEdit(row)">Modifica</button></td>
+            <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
           </tr>
         </tbody>
       </table>

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { concatMap, finalize } from 'rxjs';
+import { finalize } from 'rxjs';
 import { MenuAdminItem, MenusPayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -64,14 +64,18 @@ export class MenuOrderComponent implements OnInit {
     if (this.filter.trim() || index <= 0 || this.saving) {
       return;
     }
-    this.swapOrder(group.items[index], group.items[index - 1]);
+    const items = [...group.items];
+    [items[index - 1], items[index]] = [items[index], items[index - 1]];
+    this.persistOrder(group, items);
   }
 
   moveDown(group: MenuOrderGroup, index: number): void {
     if (this.filter.trim() || index >= group.items.length - 1 || this.saving) {
       return;
     }
-    this.swapOrder(group.items[index], group.items[index + 1]);
+    const items = [...group.items];
+    [items[index], items[index + 1]] = [items[index + 1], items[index]];
+    this.persistOrder(group, items);
   }
 
   private load(): void {
@@ -90,16 +94,21 @@ export class MenuOrderComponent implements OnInit {
     });
   }
 
-  private swapOrder(current: MenuAdminItem, other: MenuAdminItem): void {
+  private persistOrder(group: MenuOrderGroup, orderedItems: MenuAdminItem[]): void {
     this.saving = true;
     this.error = '';
     this.notice = '';
 
-    const currentDraft = { ...current, displayOrder: other.displayOrder };
-    const otherDraft = { ...other, displayOrder: current.displayOrder };
+    const displaySlots = group.items
+      .map((item) => item.displayOrder)
+      .sort((a, b) => a - b);
 
-    this.api.saveMenu(this.auth.requireToken(), this.toPayload(currentDraft)).pipe(
-      concatMap(() => this.api.saveMenu(this.auth.requireToken(), this.toPayload(otherDraft))),
+    const items = orderedItems.map((item, index) => ({
+      id: item.id || '',
+      displayOrder: displaySlots[index] ?? item.displayOrder
+    }));
+
+    this.api.reorderMenus(this.auth.requireToken(), items).pipe(
       finalize(() => {
         this.saving = false;
       })
@@ -112,24 +121,5 @@ export class MenuOrderComponent implements OnInit {
         this.error = err.message || 'Riordino menu non riuscito.';
       }
     });
-  }
-
-  private toPayload(item: MenuAdminItem): Record<string, unknown> {
-    return {
-      id: item.id || '',
-      parentId: item.parentId || '',
-      code: item.code,
-      title: item.title,
-      menuType: item.menuType,
-      accessLevel: item.accessLevel,
-      visualStyle: item.visualStyle,
-      displayOrder: item.displayOrder,
-      isActive: item.isActive,
-      altText: item.altText,
-      link: item.link,
-      colorCode: item.colorCode,
-      iconCode: item.iconCode,
-      sectionName: item.sectionName
-    };
   }
 }

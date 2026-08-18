@@ -10,7 +10,7 @@
   text-align: left;
 }
 
-.table-link {
+.table-link:not(.table-edit-button) {
   border: 0;
   background: transparent;
   color: #3157dc;

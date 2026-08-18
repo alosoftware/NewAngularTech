@@ -1,5 +1,11 @@
 import { MenuItem } from '../models/portal.models';
 
+const ALWAYS_ALLOWED_ROUTES = new Set([
+  '/dashboard',
+  '/profile',
+  '/template'
+]);
+
 export function normalizeRoutePath(path: string, fallback = ''): string {
   const rawPath = (path || '').trim().toLowerCase();
   if (!rawPath) {
@@ -48,6 +54,7 @@ export function menuUrlToRoute(url: string, fallback = ''): string {
     'database-backup.php': '/database-backup',
     'auth-settings.php': '/auth-settings',
     'profile.php': '/profile',
+    'template.php': '/template',
     'system-versions.php': '/system-versions',
     'application-logs.php': '/application-logs',
     'privacy.php': '/privacy',
@@ -81,10 +88,17 @@ export function menuUrlToRoute(url: string, fallback = ''): string {
   return slug ? `/${slug}` : fallback;
 }
 
+export function routeAlwaysAllowed(routePath: string): boolean {
+  return ALWAYS_ALLOWED_ROUTES.has(normalizeRoutePath(routePath, ''));
+}
+
 export function routeAllowedByMenu(menu: MenuItem[], routePath: string): boolean {
   const normalizedRoute = normalizeRoutePath(routePath, '');
   if (!normalizedRoute) {
     return false;
+  }
+  if (routeAlwaysAllowed(normalizedRoute)) {
+    return true;
   }
   return menu.some((item) => menuUrlToRoute(item.url, '') === normalizedRoute);
 }

@@ -49,7 +49,7 @@
           <span class="deadline-date">{{ item.dueDate | date:'dd/MM/yyyy' }}</span>
           <h3>{{ item.title }}</h3>
         </div>
-        <button class="table-link" type="button" (click)="openEdit(item)">Modifica</button>
+        <button class="table-link table-edit-button" type="button" (click)="openEdit(item)">Modifica</button>
       </div>
       <p>{{ item.description || 'Nessuna descrizione disponibile.' }}</p>
       <div class="deadline-meta">

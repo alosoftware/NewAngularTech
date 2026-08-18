@@ -20,6 +20,7 @@ import { PrivacyComponent } from './pages/privacy/privacy.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { ProfilesComponent } from './pages/profiles/profiles.component';
 import { SmtpSettingsComponent } from './pages/smtp-settings/smtp-settings.component';
+import { TemplateComponent } from './pages/template/template.component';
 import { UsersComponent } from './pages/users/users.component';
 import { VersionsComponent } from './pages/versions/versions.component';
 
@@ -45,6 +46,7 @@ export const routes: Routes = [
       { path: 'database-backup', component: BackupComponent },
       { path: 'auth-settings', component: AuthSettingsComponent },
       { path: 'profile', component: ProfileComponent },
+      { path: 'template', component: TemplateComponent },
       { path: 'system-versions', component: VersionsComponent },
       { path: 'application-logs', component: LogsComponent },
       { path: 'privacy', component: PrivacyComponent },

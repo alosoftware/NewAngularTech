@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import {
   ApiKeysPayload,
   BackupPayload,
@@ -14,6 +14,7 @@ import {
   LogsPayload,
   MenusPayload,
   Organization,
+  Preferences,
   PortalEnvelope,
   Profile,
   ProfilePayload,
@@ -26,7 +27,7 @@ import {
 } from '../models/portal.models';
 
 const PORTAL_API_KEY = '5a5c1133c64470ac5d725031a7ef325b';
-const BACKEND_BASE_URL = 'http://localhost:9090/NewAngularTech';
+const BACKEND_BASE_URL = 'http://localhost:9090/NewTech';
 const PORTAL_BASE_URL = `${BACKEND_BASE_URL}/restapi/portal`;
 
 @Injectable({
@@ -89,6 +90,10 @@ export class ApiService {
 
   saveMenu(token: string, menu: Record<string, unknown>): Observable<MenusPayload> {
     return this.post<MenusPayload>('menus', { token, action: 'save', ...menu });
+  }
+
+  reorderMenus(token: string, items: Array<{ id: string; displayOrder: number }>): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'reorder', items });
   }
 
   deleteMenu(token: string, id: string): Observable<MenusPayload> {
@@ -159,6 +164,10 @@ export class ApiService {
     return this.post<HistoryPayload>('history', { token, action: 'track', pageTitle, pageUrl });
   }
 
+  savePreferences(token: string, payload: Record<string, unknown>): Observable<Preferences> {
+    return this.post<Preferences>('preferences', { token, ...payload });
+  }
+
   logs(token: string): Observable<LogsPayload> {
     return this.post<LogsPayload>('logs', { token });
   }
@@ -209,7 +218,40 @@ export class ApiService {
           throw new Error(response.error || 'Operazione non completata.');
         }
         return response.data as T;
+      }),
+      catchError((error: unknown) => {
+        if (error instanceof Error && !(error instanceof HttpErrorResponse)) {
+          return throwError(() => error);
+        }
+
+        const httpError = error as HttpErrorResponse;
+        const backendMessage = this.extractBackendError(httpError);
+        return throwError(() => new Error(backendMessage || 'Errore di comunicazione con il server.'));
       })
     );
+  }
+
+  private extractBackendError(error: HttpErrorResponse): string {
+    const payload = error.error;
+    if (payload && typeof payload === 'object') {
+      const message = (payload as { error?: string; message?: string }).error || (payload as { message?: string }).message;
+      if (message) {
+        return message;
+      }
+    }
+
+    if (typeof payload === 'string') {
+      try {
+        const parsed = JSON.parse(payload) as { error?: string; message?: string };
+        if (parsed.error || parsed.message) {
+          return parsed.error || parsed.message || '';
+        }
+      } catch {
+        return payload;
+      }
+      return payload;
+    }
+
+    return '';
   }
 }

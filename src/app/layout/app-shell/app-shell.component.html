@@ -3,14 +3,28 @@
 <div class="shell-error" *ngIf="!loading && loadError">{{ loadError }}</div>
 
 <div class="shell-page" *ngIf="!loading && shell() as vm">
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" [class.open]="sidebarOpen" [class.collapsed]="sidebarCollapsed">
     <div class="sidebar-head">
-      <a class="sidebar-brand" routerLink="/dashboard">
+      <a class="sidebar-brand" routerLink="/dashboard" (click)="closeMobileSidebar()">
         <span class="nexora-logo">
           <img src="assets/nexora-icon.png" alt="">
           <b>{{ vm.settings.siteName }}</b>
         </span>
       </a>
+
+      <div class="sidebar-head-actions">
+        <button class="sidebar-toggle" type="button" (click)="toggleSidebarCollapse()" aria-label="Comprimi menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m14 6-6 6 6 6"></path>
+            <path d="M20 5v14"></path>
+          </svg>
+        </button>
+        <button class="mobile-close" type="button" (click)="closeMobileSidebar()" aria-label="Chiudi menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6 18 18M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <nav class="nav" id="sidebarNav">
@@ -18,7 +32,10 @@
         <div class="nav-label">{{ section.name }}</div>
 
         <ng-container *ngFor="let item of rootItems(section.name)">
-          <a class="nav-item has-menu-visual" routerLinkActive="active" [routerLink]="toRoute(item.url)">
+          <a class="nav-item has-menu-visual"
+             routerLinkActive="active"
+             [routerLink]="toRoute(item.url)"
+             (click)="closeMobileSidebar()">
             <img class="nav-icon menu-bootstrap-icon" [src]="iconPath(item.icon)" alt="">
             <span class="nav-text">{{ item.label }}</span>
           </a>
@@ -28,7 +45,8 @@
               <a class="nav-item has-menu-visual menu-level-2"
                  *ngFor="let child of childItems(item.id)"
                  routerLinkActive="active"
-                 [routerLink]="toRoute(child.url)">
+                 [routerLink]="toRoute(child.url)"
+                 (click)="closeMobileSidebar()">
                 <img class="nav-icon menu-bootstrap-icon" [src]="iconPath(child.icon)" alt="">
                 <span class="nav-text">{{ child.label }}</span>
               </a>
@@ -40,39 +58,340 @@
 
     <div class="sidebar-foot">
       <strong>{{ vm.settings.siteName }}</strong>
-      <span>MySQL · Jakarta REST · Angular</span>
+      <span class="sidebar-version-line">{{ sidebarVersionsLine() }}</span>
     </div>
   </aside>
 
+  <div class="overlay" [class.open]="sidebarOpen" (click)="closeMobileSidebar()"></div>
+
   <div class="app">
     <header class="topbar">
-      <div class="topbar-title">
-        <div>
-          <h2>{{ currentTitle() }}</h2>
-          <div class="breadcrumb">{{ vm.settings.siteName }} / {{ currentTitle() }}</div>
+      <div class="topbar-main">
+        <div class="topbar-title">
+          <button class="mobile-menu" type="button" (click)="openMobileSidebar()" aria-label="Apri menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+
+          <div class="topbar-heading">
+            <h2>{{ currentTitle() }}</h2>
+            <div class="breadcrumb">{{ vm.settings.siteName }} / {{ currentTitle() }}</div>
+          </div>
+
+          <button
+            *ngIf="showFavoriteToggle()"
+            class="page-favorite-toggle"
+            type="button"
+            [class.active]="currentFavorite"
+            [disabled]="favoriteBusy"
+            (click)="toggleFavorite()"
+            title="Preferiti"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M20.8 5.7a5.5 5.5 0 0 0-7.8 0L12 6.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z"></path>
+            </svg>
+          </button>
+
+          <div class="desktop-top-menu" (click)="$event.stopPropagation()">
+            <button
+              *ngFor="let section of sections()"
+              class="desktop-cascade-root"
+              type="button"
+              [attr.aria-expanded]="openSectionMenu === section.name"
+              [class.active-path]="!openSectionMenu && isSectionActive(section.name)"
+              [class.active]="openSectionMenu === section.name"
+              (click)="toggleSectionMenu(section.name, $event)"
+            >
+              <span>{{ section.name }}</span>
+            </button>
+          </div>
+
+          <div class="desktop-top-menu-panel shell-popover" *ngIf="openSectionMenu" (click)="$event.stopPropagation()">
+            <div class="desktop-top-menu-grid">
+              <div class="desktop-top-menu-group" *ngFor="let item of rootItems(openSectionMenu)">
+                <a class="desktop-top-menu-link" [routerLink]="toRoute(item.url)" (click)="closeTransientUi()">
+                  <img class="menu-bootstrap-icon" [src]="iconPath(item.icon)" alt="">
+                  <span>
+                    <strong>{{ item.label }}</strong>
+                    <small>{{ item.section }}</small>
+                  </span>
+                </a>
+
+                <a class="desktop-top-menu-sublink"
+                   *ngFor="let child of childItems(item.id)"
+                   [routerLink]="toRoute(child.url)"
+                   (click)="closeTransientUi()">
+                  {{ child.label }}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tools shell-tools" (click)="$event.stopPropagation()">
+          <div class="tool-cluster">
+            <div class="tool-wrapper">
+              <button class="tool-button" type="button" title="Calcolatrice" (click)="togglePopover('calculator', $event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="5" y="2.5" width="14" height="19" rx="2"></rect>
+                  <path d="M8 6h8v3H8zM8 13h1m3 0h1m3 0h1M8 17h1m3 0h1m3 0h1"></path>
+                </svg>
+              </button>
+
+              <div class="shell-popover calculator-popover" *ngIf="openPopover === 'calculator'">
+                <div class="calculator-display">
+                  <small>{{ calculatorExpression || '0' }}</small>
+                  <strong>{{ calculatorResult }}</strong>
+                </div>
+                <div class="calculator-grid">
+                  <button type="button" (click)="clearCalculator()">C</button>
+                  <button type="button" (click)="backspaceCalculator()">⌫</button>
+                  <button type="button" (click)="appendCalculator('%')">%</button>
+                  <button type="button" (click)="appendCalculator('/')">÷</button>
+                  <button type="button" (click)="appendCalculator('7')">7</button>
+                  <button type="button" (click)="appendCalculator('8')">8</button>
+                  <button type="button" (click)="appendCalculator('9')">9</button>
+                  <button type="button" (click)="appendCalculator('*')">×</button>
+                  <button type="button" (click)="appendCalculator('4')">4</button>
+                  <button type="button" (click)="appendCalculator('5')">5</button>
+                  <button type="button" (click)="appendCalculator('6')">6</button>
+                  <button type="button" (click)="appendCalculator('-')">-</button>
+                  <button type="button" (click)="appendCalculator('1')">1</button>
+                  <button type="button" (click)="appendCalculator('2')">2</button>
+                  <button type="button" (click)="appendCalculator('3')">3</button>
+                  <button type="button" (click)="appendCalculator('+')">+</button>
+                  <button type="button" (click)="appendCalculator('0')">0</button>
+                  <button type="button" (click)="appendCalculator('.')">.</button>
+                  <button type="button" (click)="appendCalculator('(')">(</button>
+                  <button type="button" (click)="appendCalculator(')')">)</button>
+                  <button class="equals" type="button" (click)="evaluateCalculator()">=</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tool-wrapper">
+              <button class="tool-button" type="button" title="Scadenze di oggi" (click)="togglePopover('deadlines', $event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                  <path d="M10 21h4"></path>
+                </svg>
+                <span class="tool-notification-badge" *ngIf="todayDeadlineCount()">{{ todayDeadlineCount() }}</span>
+              </button>
+
+              <div class="shell-popover list-popover" *ngIf="openPopover === 'deadlines'">
+                <div class="popover-head">
+                  <strong>Scadenze di oggi</strong>
+                  <small>{{ todayDeadlineCount() || deadlinePreviewItems().length }} eventi</small>
+                </div>
+                <div class="popover-list">
+                  <div class="favorites-empty" *ngIf="deadlinesBusy">Caricamento scadenze...</div>
+                  <a class="favorite-link" *ngFor="let item of deadlinePreviewItems()" routerLink="/calendario" (click)="closeTransientUi()">
+                    <span class="favorite-link-icon">
+                      <img class="menu-bootstrap-icon" [src]="iconPath('calendar')" alt="">
+                    </span>
+                    <span>
+                      <strong>{{ item.title }}</strong>
+                      <small>{{ item.dueDate | date:'dd/MM/yyyy' }}</small>
+                    </span>
+                  </a>
+                  <div class="favorites-empty" *ngIf="!deadlinesBusy && !deadlinePreviewItems().length">Nessuna scadenza disponibile.</div>
+                </div>
+                <a class="popover-footer" routerLink="/calendario" (click)="closeTransientUi()">Apri il calendario scadenze</a>
+              </div>
+            </div>
+
+            <div class="tool-wrapper">
+              <button class="tool-button" type="button" title="Preferiti" (click)="togglePopover('favorites', $event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path>
+                </svg>
+              </button>
+
+              <div class="shell-popover list-popover" *ngIf="openPopover === 'favorites'">
+                <div class="popover-head">
+                  <strong>Preferiti recenti</strong>
+                  <small>Ultimi 5</small>
+                </div>
+                <div class="popover-list">
+                  <div class="favorites-empty" *ngIf="favoritesBusy">Caricamento preferiti...</div>
+                  <div class="favorite-link favorite-link-static" *ngFor="let item of recentFavorites()">
+                    <a class="favorite-main-link" [routerLink]="toRoute(item.fullUrl)" (click)="closeTransientUi()">
+                      <span class="favorite-link-icon">
+                        <img class="menu-bootstrap-icon" [src]="iconPath(item.icon || 'star')" alt="">
+                      </span>
+                      <span>
+                        <strong>{{ item.pageTitle }}</strong>
+                        <small>{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+                      </span>
+                    </a>
+                    <button class="favorite-remove" type="button" (click)="removeFavorite(item)">×</button>
+                  </div>
+                  <div class="favorites-empty" *ngIf="!favoritesBusy && !recentFavorites().length">Nessun preferito disponibile.</div>
+                </div>
+                <a class="popover-footer" routerLink="/preferiti" (click)="closeTransientUi()">Gestisci tutti i preferiti</a>
+              </div>
+            </div>
+
+            <div class="tool-wrapper">
+              <button class="tool-button" type="button" title="Cronologia" (click)="togglePopover('history', $event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5M12 7v5l3 2"></path>
+                </svg>
+              </button>
+
+              <div class="shell-popover list-popover" *ngIf="openPopover === 'history'">
+                <div class="popover-head">
+                  <strong>Cronologia recente</strong>
+                  <button class="clear-inline" type="button" (click)="clearHistory()">Svuota</button>
+                </div>
+                <div class="popover-list">
+                  <div class="favorites-empty" *ngIf="historyBusy">Caricamento cronologia...</div>
+                  <a class="favorite-link" *ngFor="let item of recentHistory()" [routerLink]="toRoute(item.fullUrl)" (click)="closeTransientUi()">
+                    <span class="favorite-link-icon history-mark">↗</span>
+                    <span>
+                      <strong>{{ item.pageTitle }}</strong>
+                      <small>{{ item.visitedAt | date:'dd/MM/yyyy HH:mm' }}</small>
+                    </span>
+                  </a>
+                  <div class="favorites-empty" *ngIf="!historyBusy && !recentHistory().length">Nessuna voce in cronologia.</div>
+                </div>
+                <a class="popover-footer" routerLink="/cronologia" (click)="closeTransientUi()">Visualizza tutta la cronologia</a>
+              </div>
+            </div>
+
+            <button class="tool-button" type="button" title="Ricerca" (click)="openSearch($event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+              </svg>
+            </button>
+
+            <div class="layout-density-switch" role="group" aria-label="Spaziatura verticale">
+              <button
+                class="tool-button"
+                type="button"
+                title="Layout compatto"
+                [class.active]="preferences().layoutDensity === 'compact'"
+                (click)="setLayoutDensity('compact')"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"></path>
+                </svg>
+              </button>
+              <button
+                class="tool-button"
+                type="button"
+                title="Layout espanso"
+                [class.active]="preferences().layoutDensity === 'comfortable'"
+                (click)="setLayoutDensity('comfortable')"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M5 4h14M5 10h14M5 16h14M5 22h14"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="shell-user">
+            <button class="avatar-button" type="button" (click)="togglePopover('user', $event)">
+              {{ (vm.user.firstName || 'N').slice(0, 1) }}{{ (vm.user.lastName || 'T').slice(0, 1) }}
+            </button>
+
+            <div class="shell-user-menu shell-popover" *ngIf="openPopover === 'user'">
+              <div class="user-menu-head">
+                <div class="user-menu-avatar">{{ (vm.user.firstName || 'N').slice(0, 1) }}{{ (vm.user.lastName || 'T').slice(0, 1) }}</div>
+                <div>
+                  <strong>{{ vm.user.fullName }}</strong>
+                  <small>{{ vm.user.roleName }}</small>
+                </div>
+              </div>
+
+              <a class="menu-link" routerLink="/profile" (click)="closeTransientUi()">Profilo</a>
+              <a class="menu-link" routerLink="/template" (click)="closeTransientUi()">Template</a>
+
+              <div class="theme-row">
+                <span class="theme-label">Dark mode</span>
+                <button class="switch" type="button" [class.active]="preferences().colorMode === 'dark'" (click)="toggleTheme()">
+                  <span></span>
+                </button>
+              </div>
+
+              <div class="theme-row">
+                <span class="theme-label">Stile menu</span>
+                <button class="menu-style-switch" type="button" (click)="toggleMenuStyle()">
+                  <span>{{ preferences().menuStyle | uppercase }}</span>
+                </button>
+              </div>
+
+              <div class="theme-row">
+                <label class="theme-label" for="navigationLayoutSelect">Posizione menu</label>
+                <select
+                  id="navigationLayoutSelect"
+                  class="sidebar-theme-select"
+                  [ngModel]="preferences().navigationLayout"
+                  (ngModelChange)="setNavigationLayout($event)"
+                >
+                  <option value="sidebar">A sinistra</option>
+                  <option value="top">In alto</option>
+                </select>
+              </div>
+
+              <div class="theme-row">
+                <label class="theme-label" for="sidebarThemeSelect">Colore barra</label>
+                <select
+                  id="sidebarThemeSelect"
+                  class="sidebar-theme-select"
+                  [ngModel]="preferences().sidebarColorMode"
+                  (ngModelChange)="setSidebarTheme($event)"
+                >
+                  <option value="system">Sistema</option>
+                  <option value="light">Chiaro</option>
+                  <option value="dark">Scuro</option>
+                </select>
+              </div>
+
+              <div class="logout-row">
+                <button class="menu-link logout-link" type="button" (click)="logout()">Logout</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="tools shell-tools">
-        <a class="tool-button quick-link" *ngIf="canAccessRoute('/dashboard')" routerLink="/dashboard">Dashboard</a>
-        <a class="tool-button quick-link" *ngIf="canAccessRoute('/organizzazioni')" routerLink="/organizzazioni">Organizzazioni</a>
-        <a class="tool-button quick-link" *ngIf="canAccessRoute('/admin-users')" routerLink="/admin-users">Utenti</a>
-        <a class="tool-button quick-link" *ngIf="canAccessRoute('/admin-profiles')" routerLink="/admin-profiles">Profili</a>
-        <a class="tool-button quick-link" *ngIf="canAccessRoute('/admin-menus')" routerLink="/admin-menus">Menu</a>
-        <a class="tool-button quick-link" *ngIf="canAccessRoute('/calendario')" routerLink="/calendario">Scadenze</a>
-        <div class="shell-user">
-          <div class="shell-user-copy">
-            <strong>{{ vm.user.fullName }}</strong>
-            <small>{{ vm.user.roleName }}</small>
-          </div>
-          <button class="tool-button logout-button" type="button" (click)="logout()">Logout</button>
+      <form class="topbar-search" *ngIf="openPopover === 'search'" (submit)="$event.preventDefault()" (click)="$event.stopPropagation()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-4-4"></path>
+        </svg>
+        <input id="globalMenuSearchInput" [(ngModel)]="searchQuery" name="globalMenuSearchInput" type="search" placeholder="Cerca una funzione o descrizione..." autocomplete="off">
+        <button type="button" class="search-close" (click)="openSearch($event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+
+        <div class="menu-search-results" *ngIf="searchQuery.trim()">
+          <a class="menu-search-result" *ngFor="let item of searchResults()" [routerLink]="toRoute(item.url)" (click)="closeTransientUi()">
+            <img class="menu-bootstrap-icon" [src]="iconPath(item.icon)" alt="">
+            <span>
+              <strong>{{ item.label }}</strong>
+              <small>{{ item.section }}</small>
+            </span>
+          </a>
+          <div class="favorites-empty" *ngIf="!searchResults().length">Nessuna funzione trovata.</div>
         </div>
-      </div>
+      </form>
     </header>
+
+    <div class="shell-banner" *ngIf="toolbarMessage" [class.success]="toolbarMessageTone === 'success'">
+      {{ toolbarMessage }}
+    </div>
 
     <main>
       <section class="content">
-        <router-outlet />
+        <router-outlet></router-outlet>
       </section>
     </main>
 

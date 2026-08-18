@@ -1,0 +1,42 @@
+<div class="template-page">
+  <section class="template-intro">
+    <div class="template-intro-copy">
+      <h1>Scegli il template</h1>
+      <p>Personalizza colori e atmosfera dell'intero portale. La scelta viene salvata nel tuo profilo.</p>
+    </div>
+  </section>
+
+  <div class="users-error" *ngIf="error">{{ error }}</div>
+
+  <section class="template-grid">
+    <button
+      *ngFor="let item of templates"
+      class="template-card"
+      type="button"
+      [class.active]="item.id === currentTemplate()"
+      [disabled]="saving"
+      (click)="choose(item.id)"
+    >
+      <span class="template-preview" [style.--preview-primary]="item.primary" [style.--preview-accent]="item.accent">
+        <i class="preview-sidebar"></i>
+        <span class="preview-main">
+          <i class="preview-top"></i>
+          <span class="preview-content">
+            <i></i>
+            <i></i>
+          </span>
+        </span>
+      </span>
+      <span class="template-info">
+        <span>
+          <strong>{{ item.name }}</strong>
+          <small>{{ item.description }}</small>
+        </span>
+        <span class="palette-dots">
+          <i [style.background]="item.primary"></i>
+          <i [style.background]="item.accent"></i>
+        </span>
+      </span>
+    </button>
+  </section>
+</div>

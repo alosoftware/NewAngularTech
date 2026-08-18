@@ -68,6 +68,7 @@ export interface ShellData {
   user: PortalUser;
   preferences: Preferences;
   settings: Settings;
+  systemVersions: VersionsPayload;
   menuSections: MenuSection[];
   menu: MenuItem[];
 }

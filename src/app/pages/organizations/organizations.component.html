@@ -36,7 +36,7 @@
             <td>{{ row.vatNumber || '—' }}</td>
             <td>{{ row.email || '—' }}</td>
             <td>{{ row.isActive ? 'Attiva' : 'Disattiva' }}</td>
-            <td><button class="table-link" type="button" (click)="openEdit(row)">Modifica</button></td>
+            <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
           </tr>
         </tbody>
       </table>

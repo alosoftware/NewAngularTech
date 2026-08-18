@@ -46,7 +46,7 @@
             <td>{{ row.menuCount || 0 }}</td>
             <td>{{ row.userCount || 0 }}</td>
             <td><span class="user-status" [class.active]="row.isActive">{{ row.isActive ? 'Attivo' : 'Disattivato' }}</span></td>
-            <td><button class="table-link" type="button" (click)="openEdit(row)">Modifica</button></td>
+            <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
           </tr>
         </tbody>
       </table>

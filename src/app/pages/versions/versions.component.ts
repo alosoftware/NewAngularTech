@@ -44,6 +44,7 @@ export class VersionsComponent implements OnInit {
     ).subscribe({
       next: (payload) => {
         this.payload = payload;
+        this.auth.updateSystemVersions(payload);
       },
       error: (err: Error) => {
         this.error = err.message || 'Salvataggio versioni non riuscito.';
@@ -58,6 +59,7 @@ export class VersionsComponent implements OnInit {
     ).subscribe({
       next: (payload) => {
         this.payload = payload;
+        this.auth.updateSystemVersions(payload);
         this.form.reset({
           databaseVersion: payload.databaseVersion,
           softwareVersion: payload.softwareVersion,

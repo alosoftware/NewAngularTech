@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
-import { LoginResponse, ShellData } from '../models/portal.models';
+import { LoginResponse, Preferences, ShellData, VersionsPayload } from '../models/portal.models';
 import { ApiService } from './api.service';
 import { menuUrlToRoute, routeAllowedByMenu } from '../utils/menu-routing.util';
 
@@ -88,11 +88,34 @@ export class AuthService {
     );
   }
 
+  updatePreferences(preferences: Preferences): void {
+    const shell = this.shellState();
+    if (!shell) {
+      return;
+    }
+    this.shellState.set({
+      ...shell,
+      preferences
+    });
+  }
+
+  updateSystemVersions(systemVersions: VersionsPayload): void {
+    const shell = this.shellState();
+    if (!shell) {
+      return;
+    }
+    this.shellState.set({
+      ...shell,
+      systemVersions
+    });
+  }
+
   private applyLogin(response: LoginResponse): ShellData {
     const shell: ShellData = {
       user: response.user,
       preferences: response.preferences,
       settings: response.settings,
+      systemVersions: response.systemVersions,
       menuSections: response.menuSections,
       menu: response.menu
     };

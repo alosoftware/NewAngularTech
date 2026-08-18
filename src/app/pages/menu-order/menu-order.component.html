@@ -46,8 +46,28 @@
             <tbody>
               <tr *ngFor="let row of group.items; let index = index">
                 <td class="menu-order-actions-cell">
-                  <button class="table-link" type="button" (click)="moveUp(group, index)" [disabled]="!!filter.trim() || index === 0 || saving">↑</button>
-                  <button class="table-link" type="button" (click)="moveDown(group, index)" [disabled]="!!filter.trim() || index === group.items.length - 1 || saving">↓</button>
+                  <button
+                    class="table-link table-order-button"
+                    type="button"
+                    (click)="moveUp(group, index)"
+                    [disabled]="!!filter.trim() || index === 0 || saving"
+                    aria-label="Sposta in alto"
+                    title="Sposta in alto">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 3.5l4 4H9.25v5h-2.5v-5H4l4-4z" />
+                    </svg>
+                  </button>
+                  <button
+                    class="table-link table-order-button"
+                    type="button"
+                    (click)="moveDown(group, index)"
+                    [disabled]="!!filter.trim() || index === group.items.length - 1 || saving"
+                    aria-label="Sposta in basso"
+                    title="Sposta in basso">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 12.5l-4-4h2.75v-5h2.5v5H12l-4 4z" />
+                    </svg>
+                  </button>
                   <span class="menu-order-badge">{{ row.displayOrder }}</span>
                 </td>
                 <td>
