@@ -1,0 +1,48 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page history-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Cronologia</h1>
+      <p>Consulta le pagine visitate in ordine cronologico.</p>
+    </div>
+    <button class="history-clear-button" type="button" (click)="clear()" [disabled]="saving">Cancella cronologia</button>
+  </div>
+
+  <section class="users-table-card history-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" type="search" placeholder="Cerca nella cronologia">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.items.length }}</strong> accessi</span>
+      </div>
+    </div>
+
+    <div class="history-table-scroll" *ngIf="!loading; else historyLoading">
+      <table class="history-native-table">
+        <thead>
+          <tr>
+            <th>Pagina</th>
+            <th>Indirizzo</th>
+            <th>Visitata il</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredItems()">
+            <td><strong>{{ row.pageTitle }}</strong></td>
+            <td><span class="history-url">{{ row.fullUrl }}</span></td>
+            <td>{{ row.visitedAt | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+          </tr>
+          <tr class="history-empty-row" *ngIf="!filteredItems().length">
+            <td colspan="3">{{ filter ? 'Nessun accesso corrisponde alla ricerca.' : 'La cronologia è vuota.' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<ng-template #historyLoading>
+  <div class="simple-loading">Caricamento cronologia...</div>
+</ng-template>

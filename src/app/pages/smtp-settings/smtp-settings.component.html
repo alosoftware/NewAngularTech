@@ -1,0 +1,44 @@
+<div class="profile-alert success" *ngIf="notice">{{ notice }}</div>
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page" *ngIf="!loading; else smtpLoading">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Configurazione SMTP</h1>
+      <p>Parametri riservati per la spedizione delle email applicative.</p>
+    </div>
+  </div>
+
+  <section class="users-table-card smtp-card">
+    <form class="profile-form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <div class="profile-field wide"><label>Server SMTP</label><input formControlName="host" required></div>
+      <div class="profile-field"><label>Porta</label><input formControlName="port" type="number" required></div>
+      <div class="profile-field"><label>Cifratura</label>
+        <select formControlName="encryption">
+          <option value="STARTTLS">STARTTLS</option>
+          <option value="TLS">TLS</option>
+          <option value="NONE">NONE</option>
+        </select>
+      </div>
+      <div class="profile-field"><label>Nome utente</label><input formControlName="username"></div>
+      <div class="profile-field">
+        <label>Password SMTP</label>
+        <input formControlName="password" type="password" [placeholder]="passwordConfigured ? 'Lascia vuoto per mantenerla' : 'Inserisci password'">
+      </div>
+      <div class="profile-field"><label>Email mittente</label><input formControlName="fromEmail" type="email" required></div>
+      <div class="profile-field"><label>Nome mittente</label><input formControlName="fromName"></div>
+      <div class="profile-field wide"><label>Reply-To</label><input formControlName="replyTo" type="email"></div>
+      <div class="smtp-switch-row wide">
+        <label class="admin-switch"><input formControlName="isEnabled" type="checkbox"><span></span> Abilita spedizione email</label>
+      </div>
+      <div class="smtp-actions wide">
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva SMTP' }}</button>
+        <button class="modal-cancel-button" type="button" [disabled]="saving" (click)="sendTest()">Invia email di prova a {{ currentUserEmail() }}</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<ng-template #smtpLoading>
+  <div class="simple-loading">Caricamento configurazione SMTP...</div>
+</ng-template>

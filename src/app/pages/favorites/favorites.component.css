@@ -1,0 +1,8 @@
+.simple-table table { width: 100%; border-collapse: collapse; }
+.simple-table th, .simple-table td { padding: 14px 16px; border-bottom: 1px solid #e9eef6; text-align: left; }
+.simple-loading { padding: 28px; color: #60728b; }
+.favorite-order { white-space: nowrap; }
+.favorite-order .table-link { margin-right: 8px; }
+.table-page-link strong, .table-page-link small { display: block; }
+.table-page-link small { margin-top: 4px; color: var(--muted); }
+.empty-row { color: var(--muted); text-align: center; }

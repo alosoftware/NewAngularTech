@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { LoginResponse, ShellData } from '../models/portal.models';
 import { ApiService } from './api.service';
+import { menuUrlToRoute, routeAllowedByMenu } from '../utils/menu-routing.util';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +19,32 @@ export class AuthService {
 
   hasToken(): boolean {
     return !!this.tokenState();
+  }
+
+  ensureShell(): Observable<ShellData | null> {
+    const shell = this.shellState();
+    if (shell) {
+      return of(shell);
+    }
+    return this.restoreSession();
+  }
+
+  hasRouteAccess(routePath: string): boolean {
+    const shell = this.shellState();
+    if (!shell) {
+      return false;
+    }
+    return routeAllowedByMenu(shell.menu, routePath);
+  }
+
+  firstAuthorizedRoute(): string {
+    const shell = this.shellState();
+    if (!shell) {
+      return '/dashboard';
+    }
+    return shell.menu
+      .map((item) => menuUrlToRoute(item.url, ''))
+      .find((route) => !!route) || '/dashboard';
   }
 
   requireToken(): string {

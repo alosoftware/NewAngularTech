@@ -1,0 +1,127 @@
+<div class="profile-alert success" *ngIf="notice">{{ notice }}</div>
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="api-keys-page">
+  <div class="admin-heading">
+    <div>
+      <h1>Chiavi REST API</h1>
+      <p>Credenziali aziendali per collegare app e dispositivi che usano le API del portale.</p>
+    </div>
+  </div>
+
+  <section class="api-key-secret" *ngIf="payload.generatedKey">
+    <strong>Nuova chiave creata</strong>
+    <p>Conservala subito: resta visibile in elenco solo per gli amministratori autenticati.</p>
+    <div>
+      <code id="generatedApiKey">{{ payload.generatedKey }}</code>
+      <button type="button" class="api-copy-button" (click)="copyValue(payload.generatedKey || '')">Copia</button>
+    </div>
+  </section>
+
+  <section class="api-key-create">
+    <h2>Nuova chiave</h2>
+    <form [formGroup]="createForm" (ngSubmit)="createKey()">
+      <label>Descrizione<input formControlName="name" placeholder="es. App bollature sede Roma" required></label>
+      <label>Scadenza facoltativa<input formControlName="expiresAt" type="datetime-local"></label>
+      <label class="api-key-check"><input formControlName="canCreatePunches" type="checkbox"><span>Può inserire bollature</span></label>
+      <button type="submit" [disabled]="saving">{{ saving ? 'Creazione...' : 'Crea chiave' }}</button>
+    </form>
+  </section>
+
+  <section class="users-table-card api-keys-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" type="search" placeholder="Cerca chiave, descrizione o stato…" autocomplete="off">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.items.length }}</strong> chiavi configurate</span>
+      </div>
+    </div>
+
+    <div class="management-table simple-table" *ngIf="!loading; else apiKeysLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Chiave</th>
+            <th>Permessi</th>
+            <th>Stato</th>
+            <th>Scadenza</th>
+            <th>Ultimo utilizzo</th>
+            <th>Creata il</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredItems()">
+            <td>
+              <span class="user-cell-copy">
+                <strong>{{ row.name }}</strong>
+                <small>{{ row.keyPrefix }}••••</small>
+              </span>
+            </td>
+            <td><span class="api-key-permission" *ngIf="row.canCreatePunches; else noPermission">Bollature</span><ng-template #noPermission><span class="api-key-muted">Nessuno</span></ng-template></td>
+            <td><span class="user-status" [class.active]="row.isActive">{{ row.isActive ? 'Attiva' : 'Disattivata' }}</span></td>
+            <td>{{ formatDate(row.expiresAt) }}</td>
+            <td><span class="api-key-date">{{ formatDate(row.lastUsedAt) }}<small>{{ row.lastUsedIp || '—' }}</small></span></td>
+            <td>{{ formatDate(row.createdAt) }}</td>
+            <td class="api-key-actions-cell">
+              <button class="table-link" type="button" (click)="copyValue(row.plainKey || '')" [disabled]="!row.plainKey">Copia</button>
+              <button class="table-link" type="button" (click)="openEdit(row)">Modifica</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="api-key-doc">
+    <h2>Endpoint bollatura</h2>
+    <code>POST /api/v1/punches.php</code>
+    <pre>{{ apiExample }}</pre>
+    <p>Inviare la chiave nell'intestazione <code>Authorization: Bearer CHIAVE</code>. Se <code>occurred_at</code> è omesso viene utilizzata l'ora del server.</p>
+  </section>
+</div>
+
+<ng-template #apiKeysLoading>
+  <div class="simple-loading">Caricamento chiavi API...</div>
+</ng-template>
+
+<div class="app-modal-backdrop user-editor-modal api-key-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="dialog" aria-modal="true">
+    <form class="modal-content" [formGroup]="editForm" (ngSubmit)="saveEdit()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Integrazione REST API</span>
+          <h2 class="modal-title">Modifica chiave</h2>
+          <p>Aggiorna accesso, scadenza e stato della credenziale.</p>
+        </div>
+        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-form-grid">
+          <div class="profile-field wide"><label>Descrizione</label><input formControlName="name" required></div>
+          <div class="profile-field wide">
+            <label>Chiave di accesso</label>
+            <div class="api-key-modal-value">
+              <input [value]="selectedPlainKey" readonly placeholder="Valore non recuperabile">
+              <button type="button" class="api-copy-button" (click)="copyValue(selectedPlainKey)" [disabled]="!selectedPlainKey">Copia</button>
+            </div>
+            <small id="apiKeyUnavailable" [hidden]="!!selectedPlainKey">Le chiavi create col vecchio sistema devono essere rigenerate.</small>
+          </div>
+          <div class="profile-field"><label>Scadenza</label><input formControlName="expiresAt" type="datetime-local"></div>
+          <div class="api-key-modal-switches">
+            <label class="admin-switch"><input formControlName="canCreatePunches" type="checkbox"><span></span> Inserimento bollature</label>
+            <label class="admin-switch"><input formControlName="isActive" type="checkbox"><span></span> Chiave attiva</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="menu-delete-button" type="button" (click)="deleteCurrent()">Elimina</button>
+        <button class="modal-cancel-button api-regenerate-button" type="button" (click)="regenerateCurrent()">Rigenera</button>
+        <span class="modal-footer-spacer"></span>
+        <button type="button" class="modal-cancel-button" (click)="modalOpen = false">Annulla</button>
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

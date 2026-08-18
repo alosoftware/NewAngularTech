@@ -1,0 +1,72 @@
+<div class="profile-alert success" *ngIf="notice">{{ notice }}</div>
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page menu-order-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Riordina menu</h1>
+      <p>Sposta rapidamente le voci all'interno dello stesso gruppo logico mantenendo il layout del template.</p>
+    </div>
+    <a class="admin-new users-add-button" routerLink="/admin-menus">Apri gestione menu completa</a>
+  </div>
+
+  <section class="users-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" type="search" placeholder="Cerca sezione, titolo o link...">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.items.length }}</strong> voci</span>
+      </div>
+    </div>
+
+    <div class="menu-order-hint">
+      <strong>Nota:</strong> il riordino rapido e disponibile senza filtri attivi. Per cambiare struttura, sezione o genitore usa la gestione menu completa.
+    </div>
+
+    <div *ngIf="!loading; else menuOrderLoading" class="menu-order-groups">
+      <article class="menu-order-card" *ngFor="let group of filteredGroups()">
+        <div class="menu-order-card-head">
+          <div>
+            <h2>{{ group.sectionName }}</h2>
+            <p>{{ group.parentTitle ? 'Sottomenu di ' + group.parentTitle : 'Voci di primo livello' }}</p>
+          </div>
+        </div>
+
+        <div class="management-table simple-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Ordine</th>
+                <th>Voce</th>
+                <th>Tipo</th>
+                <th>Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of group.items; let index = index">
+                <td class="menu-order-actions-cell">
+                  <button class="table-link" type="button" (click)="moveUp(group, index)" [disabled]="!!filter.trim() || index === 0 || saving">↑</button>
+                  <button class="table-link" type="button" (click)="moveDown(group, index)" [disabled]="!!filter.trim() || index === group.items.length - 1 || saving">↓</button>
+                  <span class="menu-order-badge">{{ row.displayOrder }}</span>
+                </td>
+                <td>
+                  <strong>{{ row.title }}</strong>
+                  <small>{{ row.code }}</small>
+                </td>
+                <td>{{ row.menuType }}</td>
+                <td>{{ row.link }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="simple-loading" *ngIf="!filteredGroups().length">Nessuna voce menu corrisponde alla ricerca.</div>
+    </div>
+  </section>
+</div>
+
+<ng-template #menuOrderLoading>
+  <div class="simple-loading">Caricamento struttura menu...</div>
+</ng-template>

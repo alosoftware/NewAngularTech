@@ -1,0 +1,87 @@
+.simple-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.simple-table th,
+.simple-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e9eef6;
+  text-align: left;
+}
+
+.table-link {
+  border: 0;
+  background: transparent;
+  color: #3157dc;
+  font-weight: 700;
+}
+
+.simple-loading {
+  padding: 28px;
+  color: #60728b;
+}
+
+.profile-form-grid {
+  align-items: end;
+}
+
+.profile-field label {
+  color: var(--text);
+}
+
+.profile-field input {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.profile-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.profile-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.user-permissions-panel {
+  margin-top: 22px;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.tree-title {
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.tree-node {
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+}
+
+.tree-check {
+  color: var(--text);
+}
+
+.tree-check span {
+  display: block;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.tree-check small {
+  color: var(--muted);
+}
+
+.user-active-switch {
+  margin-top: 18px;
+}
+
+@media (max-width: 720px) {
+  .user-permissions-panel {
+    max-height: 320px;
+  }
+}

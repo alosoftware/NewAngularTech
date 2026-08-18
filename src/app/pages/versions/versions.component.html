@@ -1,0 +1,34 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="versions-page" *ngIf="!loading; else versionsLoading">
+  <div class="admin-heading">
+    <div>
+      <h1>Versioni sistema</h1>
+      <p>Aggiorna le versioni mostrate nel portale agli utenti.</p>
+    </div>
+  </div>
+
+  <form class="card versions-card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="versions-card-head">
+      <div class="versions-icon">V</div>
+      <div>
+        <span class="modal-eyebrow">Solo Super Admin</span>
+        <h2>Identificazione release</h2>
+        <p>I valori vengono salvati nel database e visualizzati nel portale.</p>
+      </div>
+    </div>
+    <div class="versions-grid">
+      <div class="profile-field"><label>Versione database</label><input formControlName="databaseVersion" maxlength="40" required></div>
+      <div class="profile-field"><label>Versione software</label><input formControlName="softwareVersion" maxlength="40" required></div>
+      <div class="profile-field"><label>Versione API</label><input formControlName="apiVersion" maxlength="40" required></div>
+    </div>
+    <div class="versions-actions">
+      <small *ngIf="payload?.updatedAt">Ultimo aggiornamento: {{ payload?.updatedAt | date:'dd/MM/yyyy HH:mm' }}</small>
+      <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva versioni' }}</button>
+    </div>
+  </form>
+</div>
+
+<ng-template #versionsLoading>
+  <div class="simple-loading">Caricamento versioni di sistema...</div>
+</ng-template>

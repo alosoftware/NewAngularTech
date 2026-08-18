@@ -1,0 +1,113 @@
+<div class="profile-alert success" *ngIf="notice">{{ notice }}</div>
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div *ngIf="!loading && payload as vm; else profileLoading">
+  <section class="card profile-hero">
+    <div class="profile-hero-media">
+      <div class="profile-photo profile-photo-large">
+        <img *ngIf="photoPreview; else profileInitials" [src]="photoPreview" alt="Foto profilo">
+        <ng-template #profileInitials>{{ vm.initials }}</ng-template>
+      </div>
+    </div>
+    <div class="profile-identity">
+      <h1>{{ vm.fullName || 'Profilo utente' }}</h1>
+      <p>{{ vm.email }}</p>
+      <span class="role-pill">{{ vm.roleName }} · Area personale</span>
+    </div>
+  </section>
+
+  <nav class="profile-tabs" aria-label="Navigazione profilo">
+    <button class="profile-tab" type="button" [class.active]="activeTab === 'personal'" (click)="setTab('personal')">Dati personali</button>
+    <button class="profile-tab" type="button" [class.active]="activeTab === 'access'" (click)="setTab('access')">Accesso e 2FA</button>
+    <button class="profile-tab" type="button" [class.active]="activeTab === 'credentials'" (click)="setTab('credentials')">Credenziali</button>
+    <button class="profile-tab" type="button" [class.active]="activeTab === 'photo'" (click)="setTab('photo')">Foto profilo</button>
+    <a class="profile-tab profile-tab-link" routerLink="/auth-settings">Vista sicurezza</a>
+  </nav>
+
+  <section class="profile-panels" *ngIf="activeTab === 'personal'">
+    <article class="card profile-card">
+      <h2>Dati personali</h2>
+      <p>Aggiorna anagrafica e recapiti visualizzati nel portale.</p>
+      <form class="profile-form-grid" [formGroup]="personalForm" (ngSubmit)="savePersonal()">
+        <div class="profile-field"><label>Nome</label><input formControlName="firstName"></div>
+        <div class="profile-field"><label>Cognome</label><input formControlName="lastName"></div>
+        <div class="profile-field"><label>Email</label><input formControlName="email" type="email"></div>
+        <div class="profile-field"><label>Telefono</label><input formControlName="phone"></div>
+        <div class="profile-actions wide">
+          <button class="profile-submit" type="submit" [disabled]="isBusy('personal')">{{ isBusy('personal') ? 'Salvataggio...' : 'Salva dati personali' }}</button>
+        </div>
+      </form>
+    </article>
+  </section>
+
+  <section class="profile-panels" *ngIf="activeTab === 'access'">
+    <div class="profile-security-grid">
+      <article class="card profile-card">
+        <h2>Modalita di accesso</h2>
+        <p>Scegli come confermare l'identita durante il login.</p>
+        <form [formGroup]="accessForm" (ngSubmit)="saveAccess()">
+          <div class="profile-field">
+            <label>Metodo di autenticazione</label>
+            <select formControlName="loginMethod">
+              <option *ngFor="let method of loginMethods" [value]="method.value">{{ method.label }}</option>
+            </select>
+          </div>
+          <div class="profile-field mt-3">
+            <label>Password attuale</label>
+            <input formControlName="currentPassword" type="password" autocomplete="current-password">
+          </div>
+          <button class="profile-submit mt-3" type="submit" [disabled]="isBusy('access')">{{ isBusy('access') ? 'Aggiornamento...' : 'Aggiorna modalita di accesso' }}</button>
+        </form>
+      </article>
+
+      <article class="card profile-card">
+        <h2>Google / Microsoft Authenticator</h2>
+        <p>{{ vm.totpReady ? 'Authenticator associato e confermato.' : 'Authenticator non ancora associato.' }}</p>
+        <div class="profile-field">
+          <label>Stato associazione</label>
+          <input [value]="vm.totpReady ? 'Associato e verificato' : 'Da configurare'" readonly>
+        </div>
+        <small class="profile-help">Il metodo "Password + Authenticator" e disponibile solo dopo l'associazione.</small>
+      </article>
+    </div>
+  </section>
+
+  <section class="profile-panels" *ngIf="activeTab === 'credentials'">
+    <article class="card profile-card">
+      <h2>Cambio password</h2>
+      <p>La nuova password deve avere almeno 8 caratteri.</p>
+      <form class="profile-form-grid" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+        <div class="profile-field wide"><label>Password attuale</label><input formControlName="currentPassword" type="password" autocomplete="current-password"></div>
+        <div class="profile-field"><label>Nuova password</label><input formControlName="newPassword" type="password" autocomplete="new-password"></div>
+        <div class="profile-field"><label>Conferma password</label><input formControlName="confirmPassword" type="password" autocomplete="new-password"></div>
+        <div class="profile-actions wide">
+          <button class="profile-submit" type="submit" [disabled]="isBusy('password')">{{ isBusy('password') ? 'Aggiornamento...' : 'Aggiorna password' }}</button>
+        </div>
+      </form>
+    </article>
+  </section>
+
+  <section class="profile-panels" *ngIf="activeTab === 'photo'">
+    <article class="card profile-card profile-photo-card">
+      <div class="profile-photo-stack">
+        <div class="profile-photo profile-photo-large">
+          <img *ngIf="photoPreview; else photoInitials" [src]="photoPreview" alt="Anteprima foto profilo">
+          <ng-template #photoInitials>{{ vm.initials }}</ng-template>
+        </div>
+        <div class="profile-photo-copy">
+          <h2>Foto profilo</h2>
+          <p>Puoi caricare una foto quadrata o rettangolare: il backend la adattera automaticamente.</p>
+          <label class="profile-upload">
+            <input type="file" accept="image/*" (change)="onPhotoSelected($event)">
+            <span>Seleziona immagine</span>
+          </label>
+          <button class="profile-submit" type="button" [disabled]="!pendingPhotoData || isBusy('photo')" (click)="savePhoto()">{{ isBusy('photo') ? 'Salvataggio...' : 'Salva foto profilo' }}</button>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
+
+<ng-template #profileLoading>
+  <div class="simple-loading">Caricamento profilo...</div>
+</ng-template>

@@ -1,0 +1,61 @@
+<div class="profile-alert success" *ngIf="notice">{{ notice }}</div>
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div *ngIf="!loading && payload as vm; else authLoading">
+  <section class="card profile-hero">
+    <div class="profile-hero-media">
+      <div class="profile-photo auth-photo">
+        <img *ngIf="vm.photoData; else authInitials" [src]="vm.photoData" alt="Foto profilo">
+        <ng-template #authInitials>{{ vm.initials }}</ng-template>
+      </div>
+    </div>
+    <div class="profile-identity">
+      <h1>{{ vm.fullName || 'Sicurezza account' }}</h1>
+      <p>{{ vm.email }}</p>
+      <span class="role-pill">{{ vm.roleName }} · Sicurezza account</span>
+    </div>
+  </section>
+
+  <nav class="profile-tabs" aria-label="Navigazione sicurezza profilo">
+    <a class="profile-tab profile-tab-link" routerLink="/profile">Profilo</a>
+    <span class="profile-tab active profile-tab-current" aria-current="page">Accesso e 2FA</span>
+    <a class="profile-tab profile-tab-link" routerLink="/profile">Credenziali</a>
+  </nav>
+
+  <section class="profile-panels">
+    <div class="profile-security-grid">
+      <article class="card profile-card">
+        <h2>Modalita di accesso</h2>
+        <p>Scegli come confermare l'identita durante il login.</p>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="profile-field">
+            <label>Metodo di autenticazione</label>
+            <select formControlName="loginMethod">
+              <option *ngFor="let method of loginMethods" [value]="method.value">{{ method.label }}</option>
+            </select>
+          </div>
+          <div class="profile-field mt-3">
+            <label>Password attuale</label>
+            <input formControlName="currentPassword" type="password" autocomplete="current-password">
+          </div>
+          <button class="profile-submit mt-3" type="submit" [disabled]="saving">{{ saving ? 'Aggiornamento...' : 'Aggiorna modalita di accesso' }}</button>
+        </form>
+      </article>
+
+      <article class="card profile-card">
+        <h2>Google / Microsoft Authenticator</h2>
+        <p>{{ vm.totpReady ? 'Authenticator associato e confermato.' : 'Authenticator non ancora associato.' }}</p>
+        <div class="profile-field">
+          <label>Stato associazione</label>
+          <input [value]="vm.totpReady ? 'Associato e verificato' : 'Da configurare'" readonly>
+        </div>
+        <small class="profile-help">Per configurare o cambiare la foto profilo puoi usare la pagina completa del profilo.</small>
+        <a class="profile-submit auth-link" routerLink="/profile">Apri profilo completo</a>
+      </article>
+    </div>
+  </section>
+</div>
+
+<ng-template #authLoading>
+  <div class="simple-loading">Caricamento autenticazione...</div>
+</ng-template>

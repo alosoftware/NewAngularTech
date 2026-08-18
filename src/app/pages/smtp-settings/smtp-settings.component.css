@@ -1,0 +1,19 @@
+.smtp-card {
+  padding: 24px;
+}
+
+.smtp-switch-row {
+  margin-top: 4px;
+}
+
+.smtp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.simple-loading {
+  padding: 28px;
+  color: #60728b;
+}

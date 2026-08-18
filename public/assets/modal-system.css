@@ -124,8 +124,100 @@
     box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary),transparent 82%);
 }
 
+.user-editor-modal .profile-form-grid {
+    align-items: end;
+}
+
+.user-editor-modal .profile-field label {
+    color: var(--text);
+}
+
+.user-editor-modal .profile-field input,
+.user-editor-modal .profile-field select,
+.user-editor-modal .profile-field textarea {
+    color: var(--text);
+    background: var(--surface);
+}
+
+.user-editor-modal .profile-field input::placeholder,
+.user-editor-modal .profile-field textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.user-editor-modal .profile-field input:hover,
+.user-editor-modal .profile-field select:hover,
+.user-editor-modal .profile-field textarea:hover {
+    border-color: color-mix(in srgb, var(--border), var(--text) 18%);
+}
+
+.user-editor-modal .profile-field input:disabled,
+.user-editor-modal .profile-field select:disabled,
+.user-editor-modal .profile-field textarea:disabled {
+    color: var(--muted);
+    background: var(--surface-2);
+    cursor: not-allowed;
+}
+
+.user-editor-modal .profile-submit:disabled,
+.user-editor-modal .modal-cancel-button:disabled,
+.user-editor-modal .menu-delete-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.user-editor-modal .user-active-switch {
+    margin-top: 18px;
+}
+
+.user-editor-modal .user-permissions-panel {
+    margin-top: 22px;
+    max-height: 420px;
+    overflow: auto;
+}
+
+.user-editor-modal .tree-title {
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.user-editor-modal .tree-node,
+.user-editor-modal .tree-check,
+.user-editor-modal .tree-check span {
+    color: var(--text);
+}
+
+.user-editor-modal .tree-check {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: flex-start;
+    column-gap: 10px;
+}
+
+.user-editor-modal .tree-check input {
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+}
+
+.user-editor-modal .tree-check span {
+    display: block;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.user-editor-modal .tree-check small {
+    color: var(--muted);
+}
+
 [data-theme="dark"] .user-editor-modal .modal-header .btn-close {
     filter: none;
     color: var(--text);
     background: var(--surface-2);
+}
+
+@media (max-width: 720px) {
+    .user-editor-modal .user-permissions-panel {
+        max-height: 320px;
+    }
 }

@@ -119,7 +119,15 @@ export interface Role {
 
 export interface Profile {
   id: string;
+  code?: string;
   name: string;
+  description?: string;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  menuCount?: number;
+  userCount?: number;
+  menuIds?: string[];
 }
 
 export interface UserItem {
@@ -166,4 +174,159 @@ export interface DeadlineItem {
 export interface DeadlinePayload {
   users: DeadlineUser[];
   items: DeadlineItem[];
+}
+
+export interface ProfileMenuNode {
+  id: string;
+  parentId: string;
+  code: string;
+  label: string;
+  menuType: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface ProfilesPayload {
+  profiles: Profile[];
+  menus: ProfileMenuNode[];
+}
+
+export interface MenuAdminItem {
+  id?: string;
+  parentId: string;
+  code: string;
+  title: string;
+  menuType: string;
+  accessLevel: string;
+  visualStyle: string;
+  displayOrder: number;
+  isActive: boolean;
+  altText: string;
+  link: string;
+  colorCode: string;
+  iconCode: string;
+  sectionName: string;
+  parentTitle?: string;
+}
+
+export interface MenuIconOption {
+  code: string;
+  label: string;
+}
+
+export interface MenuAdminSection {
+  id: string;
+  name: string;
+  parentId: string;
+  sortOrder: number;
+  icon: string;
+}
+
+export interface MenusPayload {
+  items: MenuAdminItem[];
+  sections: MenuAdminSection[];
+  iconOptions: MenuIconOption[];
+}
+
+export interface ApiKeyItem {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  plainKey?: string;
+  canCreatePunches: boolean;
+  isActive: boolean;
+  expiresAt: string;
+  lastUsedAt: string;
+  lastUsedIp: string;
+  createdAt: string;
+}
+
+export interface ApiKeysPayload {
+  items: ApiKeyItem[];
+  generatedKey?: string;
+}
+
+export interface SmtpSettings {
+  host: string;
+  port: number;
+  encryption: string;
+  username: string;
+  password?: string;
+  fromEmail: string;
+  fromName: string;
+  replyTo: string;
+  isEnabled: boolean;
+  passwordConfigured?: boolean;
+  updatedAt?: string;
+  message?: string;
+}
+
+export interface FavoriteItem {
+  id: string;
+  pageTitle: string;
+  fullUrl: string;
+  createdAt: string;
+  displayOrder: number;
+  icon?: string;
+  colorCode?: string;
+}
+
+export interface FavoritesPayload {
+  items: FavoriteItem[];
+  favorite?: boolean;
+}
+
+export interface HistoryItem {
+  id: number;
+  pageTitle: string;
+  fullUrl: string;
+  visitedAt: string;
+}
+
+export interface HistoryPayload {
+  items: HistoryItem[];
+}
+
+export interface SystemLogItem {
+  id: number;
+  referenceCode: string;
+  level: string;
+  eventCode: string;
+  message: string;
+  userId: string;
+  requestPath: string;
+  requestParams: string;
+  occurredAt: string;
+}
+
+export interface LogsPayload {
+  items: SystemLogItem[];
+}
+
+export interface VersionsPayload {
+  id: number;
+  databaseVersion: string;
+  softwareVersion: string;
+  apiVersion: string;
+  updatedAt: string;
+}
+
+export interface BackupPayload {
+  databaseName: string;
+  message?: string;
+}
+
+export interface ProfilePayload {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  loginMethod: string;
+  totpReady: boolean;
+  roleName: string;
+  fullName: string;
+  initials: string;
+  photoData?: string;
+  hasPhoto?: boolean;
 }

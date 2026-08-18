@@ -1,0 +1,30 @@
+<div class="profile-alert success" *ngIf="notice">{{ notice }}</div>
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="backup-page" *ngIf="!loading; else backupLoading">
+  <div class="admin-heading">
+    <div>
+      <h1>Backup database</h1>
+      <p>Gestisci le copie ripristinabili del database MySQL dal server che lo ospita.</p>
+    </div>
+  </div>
+
+  <section class="card backup-card">
+    <div class="backup-icon">DB</div>
+    <div class="backup-copy">
+      <span class="modal-eyebrow">Solo Super Admin</span>
+      <h2>Backup applicativo</h2>
+      <p>Il portale espone qui lo stato del database configurato, ma la generazione del dump resta demandata agli strumenti di server.</p>
+      <div class="backup-details">
+        <span>Formato <strong>mysqldump</strong></span>
+        <span>Database <strong>{{ payload.databaseName || 'newtech' }}</strong></span>
+        <span>Gestione <strong>MySQL</strong></span>
+      </div>
+      <button class="profile-submit backup-button" type="button" [disabled]="saving" (click)="run()">{{ saving ? 'Verifica...' : 'Mostra istruzioni backup' }}</button>
+    </div>
+  </section>
+</div>
+
+<ng-template #backupLoading>
+  <div class="simple-loading">Caricamento modulo backup...</div>
+</ng-template>

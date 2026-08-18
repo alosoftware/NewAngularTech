@@ -1,0 +1,64 @@
+.simple-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.simple-table th,
+.simple-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e9eef6;
+  text-align: left;
+}
+
+.table-link {
+  border: 0;
+  background: transparent;
+  color: #3157dc;
+  font-weight: 700;
+}
+
+.simple-loading {
+  padding: 28px;
+  color: #60728b;
+}
+
+.menu-row-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-inline-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.menu-inline-icon.preview {
+  width: 20px;
+  height: 20px;
+}
+
+.menu-form-grid {
+  align-items: end;
+}
+
+.section-icon-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.icon-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-field select {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 720px) {
+  .section-icon-grid {
+    grid-template-columns: 1fr;
+  }
+}

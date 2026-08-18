@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.menu-order-page .users-table-card {
+  display: grid;
+  gap: 18px;
+}
+
+.menu-order-hint {
+  padding: 14px 16px;
+  border: 1px solid #dfe7f6;
+  border-radius: 14px;
+  background: #f8fbff;
+  color: #4a5f83;
+}
+
+.menu-order-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.menu-order-card {
+  border: 1px solid #e5ebf6;
+  border-radius: 18px;
+  background: #fff;
+  padding: 20px;
+}
+
+.menu-order-card-head h2 {
+  margin: 0 0 4px;
+}
+
+.menu-order-card-head p {
+  margin: 0 0 14px;
+  color: #60728b;
+}
+
+.menu-order-actions-cell {
+  white-space: nowrap;
+}
+
+.menu-order-badge {
+  display: inline-flex;
+  min-width: 44px;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #eef3ff;
+  color: #3157dc;
+  font-weight: 700;
+}
+
+td small {
+  display: block;
+  color: #60728b;
+}

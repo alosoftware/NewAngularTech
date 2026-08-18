@@ -1,0 +1,31 @@
+.simple-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.simple-table th,
+.simple-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e9eef6;
+  text-align: left;
+  vertical-align: top;
+}
+
+.simple-loading {
+  padding: 28px;
+  color: #60728b;
+}
+
+.api-key-actions-cell {
+  white-space: nowrap;
+}
+
+.api-key-actions-cell .table-link {
+  margin-right: 10px;
+}
+
+.api-copy-button:disabled,
+.table-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -1,0 +1,52 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page application-logs-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Log sistema</h1>
+      <p>Errori gestiti centralmente: pagina, utente e contesto tecnico sono visibili solo agli amministratori.</p>
+    </div>
+  </div>
+
+  <section class="users-table-card application-logs-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" type="search" placeholder="Cerca codice, utente, pagina o errore…">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.items.length }}</strong> segnalazioni</span>
+      </div>
+    </div>
+
+    <div class="management-table simple-table" *ngIf="!loading; else logsLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Codice</th>
+            <th>Livello</th>
+            <th>Errore</th>
+            <th>Utente</th>
+            <th>Pagina</th>
+            <th>Data</th>
+            <th>Dettaglio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredItems()">
+            <td><span class="log-reference">{{ row.referenceCode }}</span></td>
+            <td><span class="log-level" [class.error]="['ERROR','FATAL','CRITICAL'].includes(row.level.toUpperCase())" [class.warning]="row.level.toUpperCase() === 'WARNING'">{{ row.level }}</span></td>
+            <td>{{ row.message }}</td>
+            <td>{{ row.userId || '—' }}</td>
+            <td>{{ row.requestPath || '—' }}</td>
+            <td>{{ row.occurredAt | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td><pre class="log-context">{{ stringify(row.requestParams) }}</pre></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<ng-template #logsLoading>
+  <div class="simple-loading">Caricamento log di sistema...</div>
+</ng-template>

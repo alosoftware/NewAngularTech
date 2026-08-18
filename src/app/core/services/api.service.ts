@@ -2,14 +2,25 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import {
+  ApiKeysPayload,
+  BackupPayload,
   DashboardData,
   DeadlineItem,
   DeadlinePayload,
+  FavoritesPayload,
+  HistoryPayload,
   LoginPayload,
   LoginResponse,
+  LogsPayload,
+  MenusPayload,
   Organization,
   PortalEnvelope,
+  Profile,
+  ProfilePayload,
+  ProfilesPayload,
   ShellData,
+  SmtpSettings,
+  VersionsPayload,
   UserPayload,
   UsersPayload
 } from '../models/portal.models';
@@ -62,6 +73,130 @@ export class ApiService {
 
   saveDeadline(token: string, deadline: DeadlineItem): Observable<DeadlinePayload> {
     return this.post<DeadlinePayload>('deadlines', { token, action: 'save', ...deadline });
+  }
+
+  profiles(token: string): Observable<ProfilesPayload> {
+    return this.post<ProfilesPayload>('profiles', { token, action: 'list' });
+  }
+
+  saveProfile(token: string, profile: Profile): Observable<ProfilesPayload> {
+    return this.post<ProfilesPayload>('profiles', { token, action: 'save', ...profile });
+  }
+
+  menus(token: string): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'list' });
+  }
+
+  saveMenu(token: string, menu: Record<string, unknown>): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'save', ...menu });
+  }
+
+  deleteMenu(token: string, id: string): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'delete', id });
+  }
+
+  saveSectionIcons(token: string, sectionIcons: Record<string, string>): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'saveSectionIcons', sectionIcons });
+  }
+
+  apiKeys(token: string): Observable<ApiKeysPayload> {
+    return this.post<ApiKeysPayload>('api-keys', { token, action: 'list' });
+  }
+
+  saveApiKey(token: string, payload: Record<string, unknown>): Observable<ApiKeysPayload> {
+    return this.post<ApiKeysPayload>('api-keys', { token, action: 'save', ...payload });
+  }
+
+  regenerateApiKey(token: string, id: string): Observable<ApiKeysPayload> {
+    return this.post<ApiKeysPayload>('api-keys', { token, action: 'regenerate', id });
+  }
+
+  deleteApiKey(token: string, id: string): Observable<ApiKeysPayload> {
+    return this.post<ApiKeysPayload>('api-keys', { token, action: 'delete', id });
+  }
+
+  smtp(token: string): Observable<SmtpSettings> {
+    return this.post<SmtpSettings>('smtp', { token, action: 'get' });
+  }
+
+  saveSmtp(token: string, payload: Record<string, unknown>): Observable<SmtpSettings> {
+    return this.post<SmtpSettings>('smtp', { token, action: 'save', ...payload });
+  }
+
+  testSmtp(token: string): Observable<SmtpSettings> {
+    return this.post<SmtpSettings>('smtp', { token, action: 'test' });
+  }
+
+  favorites(token: string): Observable<FavoritesPayload> {
+    return this.post<FavoritesPayload>('favorites', { token, action: 'list' });
+  }
+
+  favoriteStatus(token: string, route: string, pageUrl: string): Observable<FavoritesPayload> {
+    return this.post<FavoritesPayload>('favorites', { token, action: 'status', route, pageUrl });
+  }
+
+  toggleFavorite(token: string, route: string, pageUrl: string): Observable<FavoritesPayload> {
+    return this.post<FavoritesPayload>('favorites', { token, action: 'toggle', route, pageUrl });
+  }
+
+  removeFavorite(token: string, id: string): Observable<FavoritesPayload> {
+    return this.post<FavoritesPayload>('favorites', { token, action: 'remove', id });
+  }
+
+  reorderFavorites(token: string, ids: string[]): Observable<FavoritesPayload> {
+    return this.post<FavoritesPayload>('favorites', { token, action: 'reorder', ids });
+  }
+
+  history(token: string): Observable<HistoryPayload> {
+    return this.post<HistoryPayload>('history', { token, action: 'list' });
+  }
+
+  clearHistory(token: string): Observable<HistoryPayload> {
+    return this.post<HistoryPayload>('history', { token, action: 'clear' });
+  }
+
+  trackHistory(token: string, pageTitle: string, pageUrl: string): Observable<HistoryPayload> {
+    return this.post<HistoryPayload>('history', { token, action: 'track', pageTitle, pageUrl });
+  }
+
+  logs(token: string): Observable<LogsPayload> {
+    return this.post<LogsPayload>('logs', { token });
+  }
+
+  versions(token: string): Observable<VersionsPayload> {
+    return this.post<VersionsPayload>('versions', { token, action: 'get' });
+  }
+
+  saveVersions(token: string, payload: Record<string, unknown>): Observable<VersionsPayload> {
+    return this.post<VersionsPayload>('versions', { token, action: 'save', ...payload });
+  }
+
+  backup(token: string): Observable<BackupPayload> {
+    return this.post<BackupPayload>('backup', { token, action: 'get' });
+  }
+
+  runBackup(token: string): Observable<BackupPayload> {
+    return this.post<BackupPayload>('backup', { token, action: 'run' });
+  }
+
+  profile(token: string): Observable<ProfilePayload> {
+    return this.post<ProfilePayload>('profile', { token, action: 'get' });
+  }
+
+  saveProfilePersonal(token: string, payload: Record<string, unknown>): Observable<ProfilePayload> {
+    return this.post<ProfilePayload>('profile', { token, action: 'savePersonal', ...payload });
+  }
+
+  saveProfilePassword(token: string, payload: Record<string, unknown>): Observable<ProfilePayload> {
+    return this.post<ProfilePayload>('profile', { token, action: 'savePassword', ...payload });
+  }
+
+  saveProfileLoginMethod(token: string, payload: Record<string, unknown>): Observable<ProfilePayload> {
+    return this.post<ProfilePayload>('profile', { token, action: 'saveLoginMethod', ...payload });
+  }
+
+  saveProfilePhoto(token: string, photoData: string): Observable<ProfilePayload> {
+    return this.post<ProfilePayload>('profile', { token, action: 'savePhoto', photoData });
   }
 
   private post<T>(path: string, payload: Record<string, unknown>): Observable<T> {

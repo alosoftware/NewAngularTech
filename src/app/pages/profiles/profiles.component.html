@@ -1,0 +1,109 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Gestione profili</h1>
+      <p>Crea profili personalizzati e assegna le funzioni disponibili nel portale.</p>
+    </div>
+    <button class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi profilo</button>
+  </div>
+
+  <section class="users-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" type="search" placeholder="Cerca codice, nome o descrizione...">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.profiles.length }}</strong> profili</span>
+      </div>
+    </div>
+
+    <div class="management-table simple-table" *ngIf="!loading; else profilesLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Profilo</th>
+            <th>Descrizione</th>
+            <th>Menu</th>
+            <th>Utenti</th>
+            <th>Stato</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredProfiles()">
+            <td>
+              <div class="user-cell">
+                <span class="user-cell-avatar">P</span>
+                <span class="user-cell-copy">
+                  <strong>{{ row.name }}</strong>
+                  <small>{{ row.code || 'PROFILO' }}</small>
+                </span>
+              </div>
+            </td>
+            <td>{{ row.description || '—' }}</td>
+            <td>{{ row.menuCount || 0 }}</td>
+            <td>{{ row.userCount || 0 }}</td>
+            <td><span class="user-status" [class.active]="row.isActive">{{ row.isActive ? 'Attivo' : 'Disattivato' }}</span></td>
+            <td><button class="table-link" type="button" (click)="openEdit(row)">Modifica</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<ng-template #profilesLoading>
+  <div class="simple-loading">Caricamento profili...</div>
+</ng-template>
+
+<div class="app-modal-backdrop user-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="dialog" aria-modal="true">
+    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Autorizzazioni NewTech</span>
+          <h2 class="modal-title">{{ form.value.id ? 'Modifica profilo' : 'Nuovo profilo' }}</h2>
+          <p>Definisci il profilo e scegli i menu disponibili.</p>
+        </div>
+        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-form-grid">
+          <div class="profile-field"><label>Codice</label><input formControlName="code" placeholder="FULL_ADMIN"></div>
+          <div class="profile-field"><label>Nome profilo</label><input formControlName="name" placeholder="Amministrazione completa"></div>
+          <div class="profile-field wide"><label>Descrizione</label><input formControlName="description" placeholder="Accesso completo al sistema"></div>
+        </div>
+
+        <div class="tree-panel permissions-tree user-permissions-panel">
+          <div class="tree-title">
+            <strong>Menu abilitati</strong>
+            <small>Seleziona le funzioni assegnate al profilo</small>
+          </div>
+          <div class="tree-empty" *ngIf="!menuTree().length">Nessun menu disponibile.</div>
+          <ng-template #menuTreeNodes let-nodes>
+            <div class="tree-children" *ngIf="nodes.length">
+              <div class="tree-node" *ngFor="let node of nodes">
+                <label class="tree-check">
+                  <input type="checkbox" [checked]="isMenuSelected(node.id)" (change)="toggleMenu(node, $any($event.target).checked)">
+                  <span>{{ node.label }}<small>{{ node.code }}</small></span>
+                </label>
+                <ng-container *ngIf="node.children.length">
+                  <ng-container *ngTemplateOutlet="menuTreeNodes; context: { $implicit: node.children }"></ng-container>
+                </ng-container>
+              </div>
+            </div>
+          </ng-template>
+          <ng-container *ngTemplateOutlet="menuTreeNodes; context: { $implicit: menuTree() }"></ng-container>
+        </div>
+
+        <label class="admin-switch user-active-switch"><input formControlName="isActive" type="checkbox"><span></span> Profilo attivo</label>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva profilo' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

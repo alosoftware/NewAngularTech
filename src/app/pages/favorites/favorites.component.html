@@ -1,0 +1,57 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Preferiti</h1>
+      <p>Riordina le pagine che usi di più e rimuovi quelle non più utili.</p>
+    </div>
+  </div>
+
+  <section class="users-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" type="search" placeholder="Cerca nei preferiti…">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.items.length }}</strong> preferiti</span>
+      </div>
+    </div>
+
+    <div class="management-table simple-table" *ngIf="!loading; else favoritesLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Ordine</th>
+            <th>Pagina</th>
+            <th>Aggiunto il</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredItems(); let index = index">
+            <td class="favorite-order">
+              <button type="button" class="table-link" (click)="moveUp(index)" [disabled]="index === 0 || saving">↑</button>
+              <button type="button" class="table-link" (click)="moveDown(index)" [disabled]="index === payload.items.length - 1 || saving">↓</button>
+            </td>
+            <td>
+              <a class="table-page-link" [routerLink]="toRoute(row.fullUrl)">
+                <strong>{{ row.pageTitle }}</strong>
+                <small>{{ row.fullUrl }}</small>
+              </a>
+            </td>
+            <td>{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td><button class="table-link" type="button" (click)="remove(row)" [disabled]="saving">Rimuovi</button></td>
+          </tr>
+          <tr *ngIf="!filteredItems().length">
+            <td colspan="4" class="empty-row">Nessun preferito disponibile.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<ng-template #favoritesLoading>
+  <div class="simple-loading">Caricamento preferiti...</div>
+</ng-template>

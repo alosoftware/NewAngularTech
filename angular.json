@@ -74,6 +74,7 @@
               "public/assets/modal-system.css",
               "public/assets/button-system.css",
               "public/assets/menu-state.css",
+              "public/assets/legal-pages.css",
               "src/styles.css"
             ],
             "scripts": []
@@ -151,6 +152,7 @@
               "public/assets/modal-system.css",
               "public/assets/button-system.css",
               "public/assets/menu-state.css",
+              "public/assets/legal-pages.css",
               "src/styles.css"
             ],
             "scripts": []
