@@ -1,0 +1,101 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Gestione utenti</h1>
+      <p>Consulta, cerca e amministra gli account che possono accedere a NewTech.</p>
+    </div>
+    <button class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi utente</button>
+  </div>
+
+  <section class="users-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" type="search" placeholder="Cerca nome, email, telefono o profilo...">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.users.length }}</strong> utenti</span>
+      </div>
+    </div>
+
+    <div class="management-table simple-table" *ngIf="!loading; else usersLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Ruolo</th>
+            <th>Profilo</th>
+            <th>Accesso</th>
+            <th>Stato</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredUsers()">
+            <td>{{ row.firstName }} {{ row.lastName }}</td>
+            <td>{{ row.email }}</td>
+            <td>{{ row.roleName || roleName(row.roleId) }}</td>
+            <td>{{ row.profileName || '—' }}</td>
+            <td>{{ row.loginMethod }}</td>
+            <td>{{ row.isActive ? 'Attivo' : 'Disattivo' }}</td>
+            <td><button class="table-link" type="button" (click)="openEdit(row)">Modifica</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<ng-template #usersLoading>
+  <div class="simple-loading">Caricamento utenti...</div>
+</ng-template>
+
+<div class="app-modal-backdrop user-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="dialog" aria-modal="true">
+    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Account NewTech</span>
+          <h2 class="modal-title">{{ form.value.id ? 'Modifica utente' : 'Nuovo utente' }}</h2>
+          <p>Inserisci i dati e assegna ruolo e profilo.</p>
+        </div>
+        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-form-grid">
+          <div class="profile-field"><label>Nome</label><input formControlName="firstName"></div>
+          <div class="profile-field"><label>Cognome</label><input formControlName="lastName"></div>
+          <div class="profile-field wide"><label>Email</label><input formControlName="email" type="email"></div>
+          <div class="profile-field"><label>Telefono</label><input formControlName="phone"></div>
+          <div class="profile-field"><label>Password</label><input formControlName="password" type="password"></div>
+          <div class="profile-field"><label>Modalità di accesso</label>
+            <select formControlName="loginMethod">
+              <option value="PASSWORD">Password</option>
+              <option value="EMAIL_OTP">Codice email</option>
+              <option value="PASSWORD_EMAIL_OTP">Password + codice email</option>
+              <option value="PASSWORD_TOTP">Password + Authenticator</option>
+            </select>
+          </div>
+          <div class="profile-field"><label>Ruolo</label>
+            <select formControlName="roleId">
+              <option *ngFor="let role of payload.roles" [value]="role.id">{{ role.name }}</option>
+            </select>
+          </div>
+          <div class="profile-field"><label>Profilo</label>
+            <select formControlName="profileId">
+              <option value="">Nessun profilo</option>
+              <option *ngFor="let profile of payload.profiles" [value]="profile.id">{{ profile.name }}</option>
+            </select>
+          </div>
+        </div>
+        <label class="admin-switch user-active-switch"><input formControlName="isActive" type="checkbox"><span></span> Utente attivo</label>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva utente' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

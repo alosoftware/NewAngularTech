@@ -1,0 +1,57 @@
+/*
+ * Regola condivisa per i campi descrittivi: le note devono sfruttare la
+ * larghezza disponibile e restare leggibili in ogni tema e dimensione.
+ */
+textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 92px;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+textarea:hover {
+    border-color: color-mix(in srgb, var(--border), var(--text) 18%);
+}
+
+textarea:focus,
+textarea:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+textarea::placeholder {
+    color: var(--muted);
+    opacity: .78;
+}
+
+textarea:disabled,
+textarea[readonly] {
+    color: var(--muted);
+    background: var(--surface-2);
+    cursor: not-allowed;
+}
+
+.profile-form-grid > .profile-field:has(textarea),
+.employee-form-grid > .profile-field:has(textarea),
+.attendance-form-grid > label:has(textarea),
+form > label:has(> textarea) {
+    width: 100%;
+    min-width: 0;
+    grid-column: 1 / -1;
+}
+
+textarea[name*="note" i],
+textarea[name*="reason" i],
+textarea[name*="description" i] {
+    min-height: 92px;
+}

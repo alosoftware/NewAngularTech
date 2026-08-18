@@ -1,0 +1,47 @@
+.users-management-page .app{height:auto;min-height:100vh}
+.users-management-page main{display:block;min-height:auto}
+.api-keys-page{width:100%;max-width:1220px;margin:0 auto}
+.api-key-secret,.api-key-create,.api-key-list,.api-key-doc{margin-bottom:18px;padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.api-key-doc{margin-bottom:0}
+.api-keys-table-card{height:420px;min-height:420px;margin-bottom:18px}
+.api-keys-table-card .management-table{min-height:0}
+.api-key-secret{border-color:#d59618;background:rgba(245,158,11,.08)}
+.api-key-secret div{display:flex;align-items:center;gap:10px}
+.api-key-secret code{flex:1;overflow:auto;padding:12px;border-radius:8px;background:var(--surface);font-size:.8rem}
+.api-key-secret button,.api-key-create button,.api-key-actions button{padding:9px 13px;border:0;border-radius:8px;color:#fff;background:var(--primary);font-size:.7rem;font-weight:750}
+.api-copy-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.api-copy-button img{width:14px;filter:brightness(0) invert(1)}
+.api-key-create h2,.api-key-list h2,.api-key-doc h2{font-size:1rem}
+.api-key-create form{display:grid;grid-template-columns:1.4fr 1fr auto auto;gap:12px;align-items:end}
+.api-key-create label,.api-key-row label{color:var(--muted);font-size:.68rem;font-weight:750}
+.api-key-create input:not([type=checkbox]),.api-key-row input:not([type=checkbox]){display:block;width:100%;margin-top:5px;padding:9px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface-2)}
+.api-key-check{display:flex;align-items:center;gap:6px;padding-bottom:9px}
+.api-key-check input{width:16px;height:16px;accent-color:var(--primary)}
+.api-key-row{display:grid;grid-template-columns:minmax(270px,1.5fr) minmax(150px,1fr) minmax(150px,1fr) auto auto auto;gap:10px;align-items:center;padding:13px 0;border-top:1px solid var(--border)}
+.api-key-row>div:first-child strong,.api-key-row>div:first-child small{display:block}
+.api-key-row small{margin-top:3px;color:var(--muted);font-size:.64rem}
+.api-key-value{display:flex;gap:6px;margin-top:9px}
+.api-key-value input{min-width:0;margin:0!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.68rem}
+.api-key-value button{flex:0 0 auto}
+.api-key-unavailable{margin-top:8px;color:#a66a00;font-size:.65rem;font-weight:700}
+.api-key-permission{display:inline-flex;padding:5px 9px;border-radius:999px;color:var(--primary);background:var(--primary-soft);font-size:.68rem;font-weight:750}
+.api-key-muted{color:var(--muted)}
+.api-key-date small{display:block;margin-top:3px;color:var(--muted);font-size:.62rem}
+.api-table-copy{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:9px;color:var(--primary);background:var(--surface)}
+.api-table-copy img{width:15px}
+.api-table-copy:hover{color:#fff;background:var(--primary)}
+.api-table-copy:disabled{border-color:var(--border);color:var(--muted);background:var(--surface-2);cursor:not-allowed;opacity:.7}
+.api-key-editor-modal .modal-dialog{max-width:720px}
+.api-key-modal-value{display:flex;gap:8px}
+.api-key-modal-value input{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.api-key-modal-value button{flex:0 0 auto}
+.api-key-modal-switches{display:flex;align-items:center;gap:24px;padding-top:22px}
+.api-key-modal-switches .admin-switch{margin:0}
+.api-regenerate-button{color:#9a6400;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.09)}
+.api-regenerate-button{display:inline-flex;align-items:center;gap:7px}
+.api-regenerate-button img{width:15px}
+.api-key-actions{display:flex;flex-wrap:wrap;gap:6px}
+.api-key-actions .secondary{color:var(--primary);background:var(--primary-soft)}
+.api-key-actions .danger{background:#bf2f45}
+.api-key-doc pre{max-width:100%;overflow:auto;padding:14px;border-radius:9px;background:var(--surface-2);font-size:.72rem}
+@media(max-width:900px){.api-key-create form,.api-key-row{grid-template-columns:1fr}.api-key-check{padding:0}.api-key-actions{justify-content:flex-end}}

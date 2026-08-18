@@ -1,0 +1,82 @@
+<div class="shell-loading" *ngIf="loading">Caricamento portale...</div>
+
+<div class="shell-error" *ngIf="!loading && loadError">{{ loadError }}</div>
+
+<div class="shell-page" *ngIf="!loading && shell() as vm">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a class="sidebar-brand" routerLink="/dashboard">
+        <span class="nexora-logo">
+          <img src="assets/nexora-icon.png" alt="">
+          <b>{{ vm.settings.siteName }}</b>
+        </span>
+      </a>
+    </div>
+
+    <nav class="nav" id="sidebarNav">
+      <ng-container *ngFor="let section of sections()">
+        <div class="nav-label">{{ section.name }}</div>
+
+        <ng-container *ngFor="let item of rootItems(section.name)">
+          <a class="nav-item has-menu-visual" routerLinkActive="active" [routerLink]="toRoute(item.url)">
+            <img class="nav-icon menu-bootstrap-icon" [src]="iconPath(item.icon)" alt="">
+            <span class="nav-text">{{ item.label }}</span>
+          </a>
+
+          <div class="submenu open" *ngIf="hasChildren(item)">
+            <div class="submenu-inner">
+              <a class="nav-item has-menu-visual menu-level-2"
+                 *ngFor="let child of childItems(item.id)"
+                 routerLinkActive="active"
+                 [routerLink]="toRoute(child.url)">
+                <img class="nav-icon menu-bootstrap-icon" [src]="iconPath(child.icon)" alt="">
+                <span class="nav-text">{{ child.label }}</span>
+              </a>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </nav>
+
+    <div class="sidebar-foot">
+      <strong>{{ vm.settings.siteName }}</strong>
+      <span>MySQL · Jakarta REST · Angular</span>
+    </div>
+  </aside>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div>
+          <h2>{{ currentTitle() }}</h2>
+          <div class="breadcrumb">{{ vm.settings.siteName }} / {{ currentTitle() }}</div>
+        </div>
+      </div>
+
+      <div class="tools shell-tools">
+        <a class="tool-button quick-link" routerLink="/dashboard">Dashboard</a>
+        <a class="tool-button quick-link" routerLink="/organizzazioni">Organizzazioni</a>
+        <a class="tool-button quick-link" routerLink="/admin-users">Utenti</a>
+        <a class="tool-button quick-link" routerLink="/calendario">Scadenze</a>
+        <div class="shell-user">
+          <div class="shell-user-copy">
+            <strong>{{ vm.user.fullName }}</strong>
+            <small>{{ vm.user.roleName }}</small>
+          </div>
+          <button class="tool-button logout-button" type="button" (click)="logout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="content">
+        <router-outlet />
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <span>© 2026 {{ vm.settings.companyName }}</span>
+      <span>Frontend Angular · Backend RestFrameworkJakarta</span>
+    </footer>
+  </div>
+</div>

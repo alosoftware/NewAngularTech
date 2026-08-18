@@ -1,0 +1,76 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Organizzazioni</h1>
+      <p>Consulta e gestisci le organizzazioni abilitate nel portale.</p>
+    </div>
+    <button class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi organizzazione</button>
+  </div>
+
+  <section class="users-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" placeholder="Cerca denominazione, partita IVA o email...">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ rows.length }}</strong> organizzazioni</span>
+      </div>
+    </div>
+
+    <div class="management-table simple-table" *ngIf="!loading; else organizationsLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Denominazione</th>
+            <th>Partita IVA</th>
+            <th>Email</th>
+            <th>Stato</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredRows()">
+            <td>{{ row.name }}</td>
+            <td>{{ row.vatNumber || '—' }}</td>
+            <td>{{ row.email || '—' }}</td>
+            <td>{{ row.isActive ? 'Attiva' : 'Disattiva' }}</td>
+            <td><button class="table-link" type="button" (click)="openEdit(row)">Modifica</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<ng-template #organizationsLoading>
+  <div class="simple-loading">Caricamento organizzazioni...</div>
+</ng-template>
+
+<div class="app-modal-backdrop user-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="dialog" aria-modal="true">
+    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Anagrafica CRM</span>
+          <h2 class="modal-title">{{ form.value.id ? 'Modifica organizzazione' : 'Nuova organizzazione' }}</h2>
+          <p>Inserisci i dati identificativi dell’organizzazione.</p>
+        </div>
+        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-form-grid">
+          <div class="profile-field wide"><label>Denominazione</label><input formControlName="name"></div>
+          <div class="profile-field"><label>Partita IVA</label><input formControlName="vatNumber"></div>
+          <div class="profile-field"><label>Email</label><input formControlName="email" type="email"></div>
+        </div>
+        <label class="admin-switch user-active-switch"><input formControlName="isActive" type="checkbox"><span></span> Organizzazione attiva</label>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva organizzazione' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

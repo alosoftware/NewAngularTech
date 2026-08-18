@@ -1,0 +1,224 @@
+.deadline-calendar-page {
+  display: grid;
+  gap: 24px;
+}
+
+.deadline-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.deadline-calendar-card,
+.deadline-calendar-info,
+.deadline-card {
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(19, 49, 59, 0.08);
+}
+
+.deadline-calendar-card {
+  min-width: 0;
+  padding: 18px;
+}
+
+.deadline-calendar-info {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+.deadline-calendar-info h1 {
+  margin: 8px 0;
+}
+
+.deadline-calendar-info p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.deadline-info-section {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.deadline-info-section strong {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.deadline-legend {
+  display: grid;
+  gap: 8px;
+}
+
+.deadline-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.deadline-legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #16845b;
+}
+
+.deadline-legend .custom {
+  background: #16845b;
+}
+
+.deadline-legend .saturday {
+  background: #cbd5e1;
+}
+
+.deadline-legend .sunday {
+  background: #f59e0b;
+}
+
+.deadline-cards {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.deadline-card-list {
+  grid-template-columns: 1fr;
+}
+
+.deadline-card {
+  padding: 18px 20px;
+}
+
+.deadline-card-action {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.deadline-card-action strong {
+  font-size: 15px;
+}
+
+.deadline-card-action small,
+.deadline-meta {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.deadline-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.deadline-date {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.deadline-card h3 {
+  margin: 8px 0 0;
+}
+
+.deadline-meta {
+  display: grid;
+  gap: 6px;
+}
+
+.deadline-mobile-list {
+  margin-top: 4px;
+}
+
+.deadline-empty {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.deadline-new-button {
+  width: 100%;
+  justify-content: center;
+}
+
+:host ::ng-deep .deadline-calendar-card .fc {
+  min-height: 680px;
+}
+
+:host ::ng-deep .deadline-calendar-card .fc-theme-standard {
+  --fc-border-color: #dbe4ee;
+  --fc-page-bg-color: #fff;
+  --fc-neutral-bg-color: #f8fafc;
+  --fc-list-event-hover-bg-color: #eff6ff;
+  --fc-today-bg-color: rgba(22, 132, 91, 0.08);
+}
+
+:host ::ng-deep .deadline-calendar-card .fc .fc-toolbar-title {
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+:host ::ng-deep .deadline-calendar-card .fc .fc-daygrid-day-frame {
+  min-height: 112px;
+}
+
+:host ::ng-deep .deadline-calendar-card .fc .fc-daygrid-event {
+  border-radius: 10px;
+  padding: 2px 4px;
+  border: 0;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+:host ::ng-deep .deadline-calendar-card .fc .fc-col-header-cell-cushion,
+:host ::ng-deep .deadline-calendar-card .fc .fc-daygrid-day-number {
+  color: #15244a;
+  text-decoration: none;
+}
+
+:host ::ng-deep .deadline-calendar-card .fc .fc-event-title {
+  font-weight: 600;
+}
+
+@media (max-width: 980px) {
+  .deadline-calendar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .deadline-calendar-info {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .deadline-calendar-card {
+    padding: 12px;
+  }
+
+  :host ::ng-deep .deadline-calendar-card .fc .fc-header-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  :host ::ng-deep .deadline-calendar-card .fc .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,23 @@
+.simple-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.simple-table th,
+.simple-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e9eef6;
+  text-align: left;
+}
+
+.table-link {
+  border: 0;
+  background: transparent;
+  color: #3157dc;
+  font-weight: 700;
+}
+
+.simple-loading {
+  padding: 28px;
+  color: #60728b;
+}

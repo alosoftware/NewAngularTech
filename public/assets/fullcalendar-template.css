@@ -1,0 +1,97 @@
+.deadline-calendar-page #deadlineCalendar {
+    --fc-monarch-primary: var(--primary);
+    --fc-monarch-primary-foreground: #fff;
+    --fc-monarch-primary-over: color-mix(in srgb,var(--primary),#fff 12%);
+    --fc-monarch-primary-down: color-mix(in srgb,var(--primary),#000 12%);
+    --fc-monarch-selected: var(--primary);
+    --fc-monarch-selected-foreground: #fff;
+    --fc-monarch-selected-over: color-mix(in srgb,var(--primary),#fff 12%);
+    --fc-monarch-selected-down: color-mix(in srgb,var(--primary),#000 12%);
+    --fc-monarch-background: var(--surface);
+    --fc-monarch-foreground: var(--text);
+    --fc-monarch-border: var(--border);
+}
+
+/* Ripristina i controlli Monarch alterati dalla regola generica dei form. */
+.deadline-calendar-page .fc button.fc-button {
+    min-width: auto;
+    height: 42px;
+    margin: 0;
+    padding: 0 20px;
+    border: 1px solid var(--fc-monarch-strong-border,#c8c4cc);
+    border-radius: 999px;
+    color: var(--text);
+    background: transparent;
+    box-shadow: none;
+    font-size: .78rem;
+    font-weight: 500;
+}
+
+.deadline-calendar-page .fc button.fc-prev-button,
+.deadline-calendar-page .fc button.fc-next-button {
+    width: 46px;
+    min-width: 46px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 0;
+    color: var(--text);
+    background: transparent;
+}
+
+.deadline-calendar-page .fc button.fc-button:hover,
+.deadline-calendar-page .fc button.fc-button:focus {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: none;
+}
+
+.deadline-calendar-page .fc button.fc-prev-button:hover,
+.deadline-calendar-page .fc button.fc-next-button:hover {
+    border-color: transparent;
+}
+
+.deadline-calendar-page .fc .fc-button-group {
+    gap: 0;
+}
+
+.deadline-calendar-page .fc .fc-button-group button.fc-button {
+    margin: 0;
+    border-radius: 0;
+}
+
+.deadline-calendar-page .fc .fc-button-group button.fc-button:first-child {
+    border-radius: 999px 0 0 999px;
+}
+
+.deadline-calendar-page .fc .fc-button-group button.fc-button:last-child {
+    border-radius: 0 999px 999px 0;
+}
+
+.deadline-calendar-page .fc button.fc-button.fc-button-active,
+.deadline-calendar-page .fc button.fc-button.fc-button-active:hover {
+    border-color: var(--primary);
+    color: #fff;
+    background: var(--primary);
+}
+
+.deadline-calendar-page .fc button.fc-button:disabled {
+    border-color: var(--fc-monarch-strong-border,#c8c4cc);
+    color: var(--text);
+    background: transparent;
+    opacity: 1;
+}
+
+[data-theme="dark"] .deadline-calendar-page #deadlineCalendar {
+    --fc-monarch-primary-foreground: #fff;
+    --fc-monarch-background: var(--surface);
+    --fc-monarch-foreground: var(--text);
+    --fc-monarch-border: var(--border);
+    --fc-monarch-faint: color-mix(in srgb,var(--surface-2),transparent 8%);
+    --fc-monarch-muted: var(--surface-2);
+}
+
+[data-theme="dark"] .deadline-calendar-page .fc button.fc-button {
+    border-color: var(--border);
+    color: var(--text);
+}

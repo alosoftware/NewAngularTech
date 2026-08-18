@@ -1,0 +1,20 @@
+.sidebar .nav-parent .chevron {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    color: inherit;
+}
+
+html[data-theme="dark"] .sidebar .nav-parent .chevron,
+html[data-sidebar-theme="dark"] .sidebar .nav-parent .chevron {
+    color: #aeb7ca;
+    stroke: #aeb7ca;
+}
+
+html[data-theme="dark"] .sidebar .nav-parent:hover .chevron,
+html[data-theme="dark"] .sidebar .nav-parent.active-path .chevron,
+html[data-sidebar-theme="dark"] .sidebar .nav-parent:hover .chevron,
+html[data-sidebar-theme="dark"] .sidebar .nav-parent.active-path .chevron {
+    color: var(--primary);
+    stroke: var(--primary);
+}

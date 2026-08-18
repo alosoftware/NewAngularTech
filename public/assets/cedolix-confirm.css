@@ -1,0 +1,12 @@
+.cedolix-confirm-content{overflow:hidden;border:1px solid var(--border);border-radius:18px;color:var(--text);background:var(--surface);box-shadow:0 25px 80px rgba(0,0,0,.22)}
+.cedolix-confirm-content .modal-header{align-items:flex-start;padding:22px 25px;border-color:var(--border);background:var(--surface-2)}
+.cedolix-confirm-content .modal-header h2{margin:3px 0 0;font-size:1.18rem}
+.cedolix-confirm-content .modal-body{padding:24px 25px}
+.cedolix-confirm-content .modal-footer{padding:15px 25px;border-color:var(--border);background:var(--surface-2)}
+.cedolix-confirm-content .btn-close{opacity:.65}
+[data-theme="dark"] .cedolix-confirm-content .btn-close{filter:invert(1) grayscale(1)}
+.cedolix-confirm-content .modal-eyebrow{color:var(--primary);font-size:.63rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.cedolix-confirm-content .modal-cancel-button{padding:10px 17px;border:1px solid var(--border);border-radius:10px;color:var(--text);background:var(--surface);font-size:.78rem;font-weight:700}
+.cedolix-confirm-content .profile-submit{padding:10px 18px;border:0;border-radius:10px;color:#fff;background:var(--primary);font-size:.78rem;font-weight:750}
+.cedolix-confirm-message{color:var(--muted);font-size:.82rem;line-height:1.6}
+.cedolix-confirm-danger{background:#bf2f45!important}

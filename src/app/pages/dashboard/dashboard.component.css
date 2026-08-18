@@ -1,0 +1,13 @@
+.dashboard-state {
+  padding: 32px;
+  color: #5f7088;
+}
+
+.dashboard-state.error {
+  color: #b42318;
+}
+
+.simple-overview {
+  display: grid;
+  gap: 18px;
+}

@@ -55,6 +55,25 @@
               }
             ],
             "styles": [
+              "public/assets/vendor/bootstrap/css/bootstrap.min.css",
+              "public/assets/vendor/tabulator/css/tabulator.min.css",
+              "@fullcalendar/angular/skeleton.css",
+              "@fullcalendar/angular/themes/monarch/theme.css",
+              "@fullcalendar/angular/themes/monarch/palettes/green.css",
+              "public/assets/portal-form-layout.css",
+              "public/assets/cedolix-confirm.css",
+              "public/assets/theme.css",
+              "public/assets/dashboard-home.css",
+              "public/assets/app.css",
+              "public/assets/webpoint-reference.css",
+              "public/assets/admin-users.css",
+              "public/assets/admin-ordinemenu.css",
+              "public/assets/api-keys.css",
+              "public/assets/menu-fixes.css",
+              "public/assets/fullcalendar-template.css",
+              "public/assets/modal-system.css",
+              "public/assets/button-system.css",
+              "public/assets/menu-state.css",
               "src/styles.css"
             ],
             "scripts": []
@@ -64,8 +83,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "900kB",
+                  "maximumError": "1.2MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -113,6 +132,25 @@
               }
             ],
             "styles": [
+              "public/assets/vendor/bootstrap/css/bootstrap.min.css",
+              "public/assets/vendor/tabulator/css/tabulator.min.css",
+              "@fullcalendar/angular/skeleton.css",
+              "@fullcalendar/angular/themes/monarch/theme.css",
+              "@fullcalendar/angular/themes/monarch/palettes/green.css",
+              "public/assets/portal-form-layout.css",
+              "public/assets/cedolix-confirm.css",
+              "public/assets/theme.css",
+              "public/assets/dashboard-home.css",
+              "public/assets/app.css",
+              "public/assets/webpoint-reference.css",
+              "public/assets/admin-users.css",
+              "public/assets/admin-ordinemenu.css",
+              "public/assets/api-keys.css",
+              "public/assets/menu-fixes.css",
+              "public/assets/fullcalendar-template.css",
+              "public/assets/modal-system.css",
+              "public/assets/button-system.css",
+              "public/assets/menu-state.css",
               "src/styles.css"
             ],
             "scripts": []

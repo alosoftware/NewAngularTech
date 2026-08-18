@@ -1,0 +1,55 @@
+<main class="login-shell-page">
+  <section class="login-shell">
+    <section class="visual">
+      <img src="assets/login.png" alt="NewTech">
+      <div class="visual-copy">
+        <h1>Tutto sotto controllo.</h1>
+        <p>Processi, persone e dati in un unico spazio operativo.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <span>NewTech</span>
+      </div>
+
+      <h2>Bentornato</h2>
+      <p class="intro">Accedi al tuo spazio di lavoro con le credenziali personali.</p>
+
+      <div class="alert" *ngIf="error">
+        <i>!</i>
+        <span>{{ error }}</span>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="field">
+          <label for="login">Username o email</label>
+          <div class="input-wrap">
+            <input id="login" type="text" formControlName="login" placeholder="admin oppure nome@azienda.it" autocomplete="username">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Inserisci la password" autocomplete="current-password">
+            <button class="password-toggle" type="button" (click)="showPassword = !showPassword">
+              {{ showPassword ? 'Nascondi' : 'Mostra' }}
+            </button>
+          </div>
+        </div>
+
+        <button class="login-button" type="submit" [disabled]="loading">
+          {{ loading ? 'Accesso in corso...' : 'Accedi' }}
+        </button>
+      </form>
+
+      <footer class="footer">
+        © 2026 NewTech<br>
+        <span>Frontend Angular + backend Jakarta REST</span><br>
+        <span>Se il login fallisce, verificare che lo schema MySQL del portale sia inizializzato.</span>
+      </footer>
+    </section>
+  </section>
+</main>

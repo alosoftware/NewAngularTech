@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.shell-loading,
+.shell-error {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #f4f7fb;
+  color: #50627d;
+}
+
+.shell-page {
+  min-height: 100vh;
+}
+
+.shell-tools {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quick-link {
+  text-decoration: none;
+  color: inherit;
+  padding: 0 14px;
+  width: auto;
+}
+
+.shell-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(18, 49, 59, 0.08);
+}
+
+.shell-user-copy {
+  display: grid;
+}
+
+.shell-user-copy small {
+  color: #708197;
+}
+
+.logout-button {
+  width: auto;
+  padding: 0 16px;
+}
+
+.submenu {
+  margin-left: 12px;
+}

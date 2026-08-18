@@ -1,0 +1,103 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page deadline-calendar-page" *ngIf="!loading; else deadlinesLoading">
+  <div class="deadline-calendar-layout">
+    <section class="deadline-calendar-card">
+      <full-calendar [options]="calendarOptions" [events]="calendarEvents" [deepChangeDetection]="true"></full-calendar>
+    </section>
+
+    <aside class="deadline-calendar-info">
+      <div>
+        <span class="contract-table-path">Portale / Amministrazione</span>
+        <h1>Calendario scadenze</h1>
+        <p>Consulta le scadenze nel calendario mensile, apri il dettaglio con un click e trascina un evento per ripianificarlo.</p>
+      </div>
+
+      <div class="deadline-info-section">
+        <strong>Legenda eventi</strong>
+        <div class="deadline-legend">
+          <span><i class="custom"></i>Scadenze programmate</span>
+          <span><i class="saturday"></i>Sabato</span>
+          <span><i class="sunday"></i>Domenica</span>
+        </div>
+      </div>
+
+      <div class="deadline-info-section">
+        <strong>Scadenze imminenti</strong>
+        <div class="deadline-cards deadline-card-list">
+          <article class="deadline-card" *ngFor="let item of payload.items.slice(0, 4)">
+            <button class="deadline-card-action" type="button" (click)="openEdit(item)">
+              <span class="deadline-date">{{ item.dueDate | date:'dd/MM/yyyy' }}</span>
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.assignedLabel || 'Evento generale' }}</small>
+            </button>
+          </article>
+          <div class="deadline-empty" *ngIf="!payload.items.length">
+            Nessuna scadenza disponibile.
+          </div>
+        </div>
+      </div>
+
+      <button class="admin-new deadline-new-button" type="button" (click)="openNew()">Nuova scadenza</button>
+    </aside>
+  </div>
+
+  <div class="deadline-cards deadline-mobile-list" *ngIf="payload.items.length">
+    <article class="deadline-card" *ngFor="let item of payload.items">
+      <div class="deadline-card-head">
+        <div>
+          <span class="deadline-date">{{ item.dueDate | date:'dd/MM/yyyy' }}</span>
+          <h3>{{ item.title }}</h3>
+        </div>
+        <button class="table-link" type="button" (click)="openEdit(item)">Modifica</button>
+      </div>
+      <p>{{ item.description || 'Nessuna descrizione disponibile.' }}</p>
+      <div class="deadline-meta">
+        <span>Assegnato a: {{ item.assignedLabel || 'Evento generale' }}</span>
+        <span>Stato: {{ item.status }}</span>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div class="app-modal-backdrop user-editor-modal contract-table-modal" *ngIf="modalOpen" (click)="modalOpen = false">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="dialog" aria-modal="true">
+    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Scadenziario generale</span>
+          <h2 class="modal-title">{{ form.value.id ? 'Modifica scadenza' : 'Nuova scadenza' }}</h2>
+          <p>Crea o aggiorna un evento amministrativo.</p>
+        </div>
+        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-form-grid">
+          <div class="profile-field wide"><label>Titolo</label><input formControlName="title"></div>
+          <div class="profile-field"><label>Data</label><input formControlName="dueDate" type="date"></div>
+          <div class="profile-field"><label>Stato</label>
+            <select formControlName="status">
+              <option value="OPEN">OPEN</option>
+              <option value="DONE">DONE</option>
+            </select>
+          </div>
+          <div class="profile-field wide"><label>Assegna a</label>
+            <select formControlName="assignedUserId">
+              <option value="">Evento generale</option>
+              <option *ngFor="let user of payload.users" [value]="user.id">{{ user.label }}</option>
+            </select>
+          </div>
+          <div class="profile-field wide"><label>Descrizione</label><textarea formControlName="description" rows="4"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva scadenza' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<ng-template #deadlinesLoading>
+  <div class="simple-loading">Caricamento scadenze...</div>
+</ng-template>

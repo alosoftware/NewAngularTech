@@ -1,0 +1,24 @@
+.deadline-calendar-page #deadlineCalendar {
+    --fc-monarch-primary: var(--primary);
+    --fc-monarch-primary-foreground: #fff;
+    --fc-monarch-primary-over: color-mix(in srgb, var(--primary), #fff 12%);
+    --fc-monarch-primary-down: color-mix(in srgb, var(--primary), #000 12%);
+    --fc-monarch-secondary: var(--primary-soft);
+    --fc-monarch-secondary-foreground: var(--primary);
+    --fc-monarch-background: var(--surface);
+    --fc-monarch-foreground: var(--text);
+    --fc-monarch-border: var(--border);
+    --fc-monarch-event: var(--primary);
+}
+
+[data-theme="dark"] .deadline-calendar-page #deadlineCalendar {
+    --fc-monarch-primary: var(--primary);
+    --fc-monarch-primary-foreground: #101318;
+    --fc-monarch-secondary: var(--primary-soft);
+    --fc-monarch-secondary-foreground: var(--text);
+    --fc-monarch-background: var(--surface);
+    --fc-monarch-foreground: var(--text);
+    --fc-monarch-border: var(--border);
+    --fc-monarch-faint: color-mix(in srgb, var(--surface-2), transparent 8%);
+    --fc-monarch-muted: var(--surface-2);
+}

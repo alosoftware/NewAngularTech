@@ -1,0 +1,97 @@
+<div class="dashboard-state" *ngIf="loading">Caricamento dashboard...</div>
+<div class="dashboard-state error" *ngIf="!loading && error">{{ error }}</div>
+
+<ng-container *ngIf="!loading && data as dashboard">
+  <section class="dashboard-hero">
+    <div>
+      <span class="dashboard-eyebrow">Centro operativo</span>
+      <h1>Buongiorno</h1>
+      <p>Clienti, opportunità, attività e scadenze che richiedono attenzione, tutte in un unico spazio.</p>
+    </div>
+    <div class="dashboard-period"><span></span>{{ dashboard.periodLabel }}</div>
+  </section>
+
+  <section class="dashboard-kpis" aria-label="Indicatori principali">
+    <a class="dashboard-kpi kpi-blue" routerLink="/dashboard">
+      <span class="dashboard-kpi-copy"><small>Utenti attivi</small><strong>{{ dashboard.activeEmployees }}</strong><em>Persone abilitate al portale</em></span>
+      <span class="dashboard-kpi-arrow">↗</span>
+    </a>
+    <a class="dashboard-kpi kpi-cyan" routerLink="/dashboard">
+      <span class="dashboard-kpi-copy"><small>Operazioni aperte</small><strong>{{ dashboard.pendingPunches }}</strong><em>Area in evoluzione</em></span>
+      <span class="dashboard-kpi-arrow">↗</span>
+    </a>
+    <a class="dashboard-kpi kpi-amber" routerLink="/calendario">
+      <span class="dashboard-kpi-copy"><small>Approvazioni</small><strong>{{ dashboard.pendingApprovals }}</strong><em>Workflow prossimi step</em></span>
+      <span class="dashboard-kpi-arrow">↗</span>
+    </a>
+    <a class="dashboard-kpi kpi-violet" routerLink="/calendario">
+      <span class="dashboard-kpi-copy"><small>Scadenze</small><strong>{{ dashboard.tasks[3].count || 0 }}</strong><em>Consulta il calendario</em></span>
+      <span class="dashboard-kpi-arrow">↗</span>
+    </a>
+  </section>
+
+  <section class="dashboard-main-grid">
+    <article class="dashboard-panel attendance-overview">
+      <header class="dashboard-panel-head">
+        <div><span class="panel-kicker">Distribuzione mensile</span><h2>Attività CRM</h2></div>
+        <a routerLink="/calendario">Apri dettaglio <span>→</span></a>
+      </header>
+      <div class="attendance-chart-layout simple-overview">
+        <div class="legend-row">
+          <span>Utenti attivi</span>
+          <strong>{{ dashboard.activeEmployees }}</strong>
+        </div>
+        <div class="legend-row">
+          <span>Scadenze aperte</span>
+          <strong>{{ dashboard.tasks[3].count || 0 }}</strong>
+        </div>
+        <div class="legend-row">
+          <span>Copertura</span>
+          <strong>{{ dashboard.coverage }}%</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="dashboard-panel tasks-panel">
+      <header class="dashboard-panel-head">
+        <div><span class="panel-kicker">Coda di lavoro</span><h2>Operazioni da fare</h2></div>
+      </header>
+      <div class="task-list">
+        <a class="task-row task-{{ task.tone }}" *ngFor="let task of dashboard.tasks" [routerLink]="routeFromPhp(task.href)">
+          <span class="task-indicator"></span>
+          <span><strong>{{ task.label }}</strong><small>{{ task.count ? 'In attesa di lavorazione' : 'Tutto aggiornato' }}</small></span>
+          <b>{{ task.count }}</b><em>→</em>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="dashboard-bottom-grid">
+    <article class="dashboard-panel deadlines-panel">
+      <header class="dashboard-panel-head">
+        <div><span class="panel-kicker">Prossimi 45 giorni</span><h2>Scadenze</h2></div>
+        <a routerLink="/calendario">Calendario <span>→</span></a>
+      </header>
+      <div class="deadline-list">
+        <div class="dashboard-empty" *ngIf="!dashboard.deadlines.length">
+          <span>✓</span><strong>Nessuna scadenza imminente</strong><small>La pianificazione è sotto controllo.</small>
+        </div>
+        <a class="deadline-row urgency-{{ deadline.urgency.toLowerCase() }}" *ngFor="let deadline of dashboard.deadlines" routerLink="/calendario">
+          <time [attr.datetime]="deadline.dueDate"><strong>{{ deadline.dueDate | date:'dd' }}</strong><span>{{ deadline.dueDate | date:'MMM' | uppercase }}</span></time>
+          <span><strong>{{ deadline.title }}</strong><small>{{ deadline.description || 'Scadenza amministrativa' }}</small></span>
+          <em>{{ deadline.urgency === 'OVERDUE' ? 'Scaduta' : deadline.urgency === 'URGENT' ? 'Imminente' : 'Programmata' }}</em>
+        </a>
+      </div>
+    </article>
+
+    <article class="dashboard-panel dashboard-shortcuts">
+      <header class="dashboard-panel-head"><div><span class="panel-kicker">Accesso rapido</span><h2>Azioni frequenti</h2></div></header>
+      <div class="shortcut-grid">
+        <a routerLink="/organizzazioni"><span>◇</span><strong>Organizzazione</strong><small>Apri anagrafica</small></a>
+        <a routerLink="/admin-users"><span>＋</span><strong>Utente</strong><small>Gestisci accessi</small></a>
+        <a routerLink="/calendario"><span>□</span><strong>Scadenza</strong><small>Pianifica attività</small></a>
+        <a routerLink="/dashboard"><span>★</span><strong>Panoramica</strong><small>Torna alla dashboard</small></a>
+      </div>
+    </article>
+  </section>
+</ng-container>

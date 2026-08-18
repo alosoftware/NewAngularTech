@@ -1,0 +1,80 @@
+.menu-order-page { max-width: 1120px; margin: 0 auto; }
+.menu-order-management-page .app {
+    height: auto;
+    min-height: 100vh;
+}
+.menu-order-management-page main {
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+.menu-order-save:disabled { opacity: .55; cursor: not-allowed; }
+.menu-order-card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.menu-order-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+}
+.menu-order-toolbar strong { display: block; font-size: 1rem; }
+.menu-order-toolbar small { display: block; margin-top: 4px; color: var(--muted); }
+.menu-order-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-order-actions button {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    background: var(--surface-2);
+    cursor: pointer;
+}
+.menu-order-actions button:hover { color: var(--primary); border-color: var(--primary); }
+.menu-order-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.menu-order-hint {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 20px 24px 0;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: var(--muted);
+    background: var(--primary-soft);
+    font-size: .88rem;
+}
+.menu-order-hint img { width: 17px; height: 17px; }
+.menu-order-tree {
+    height: clamp(320px, 58vh, 680px);
+    min-height: 0;
+    overflow: auto;
+    padding: 22px 28px 30px;
+    scrollbar-gutter: stable both-edges;
+    overscroll-behavior: contain;
+}
+.menu-order-tree::-webkit-scrollbar { width: 11px; height: 11px; }
+.menu-order-tree::-webkit-scrollbar-track { background: var(--surface-2); }
+.menu-order-tree::-webkit-scrollbar-thumb {
+    border: 3px solid var(--surface-2);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted), transparent 25%);
+}
+.menu-order-tree::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+.menu-order-tree .jstree-anchor { height: 38px; line-height: 38px; border-radius: 8px; }
+.menu-order-tree .jstree-wholerow { height: 38px; border-radius: 8px; }
+.menu-order-tree .jstree-icon { margin-top: 7px; }
+.menu-order-tree .jstree-themeicon { width: 22px; height: 22px; margin: 8px 7px 0 2px; background-size: contain !important; }
+.menu-order-tree .jstree-node > .jstree-anchor { font-weight: 500; }
+.menu-order-tree .jstree-node:has(> .jstree-anchor[title^="Ordine attuale"]) > .jstree-anchor { font-variant-numeric: tabular-nums; }
+.menu-order-tree .menu-order-inactive > .jstree-anchor { opacity: .5; text-decoration: line-through; }
+[data-theme="dark"] .menu-order-tree .jstree-anchor { color: var(--text); }
+[data-theme="dark"] .menu-order-tree .jstree-wholerow-hovered { background: var(--surface-2); }
+[data-theme="dark"] .menu-order-tree .jstree-wholerow-clicked { background: var(--primary-soft); }
+@media (max-width: 760px) {
+    .menu-order-toolbar { align-items: flex-start; flex-direction: column; }
+    .menu-order-tree { padding-inline: 14px; }
+}

@@ -1,0 +1,111 @@
+/* Palette and navigation surface aligned with the approved SinfogestNext reference. */
+html[data-template="nexora"] {
+  --primary: #087ea4;
+  --primary-soft: #e6f7fb;
+  --accent: #00b8d4;
+  --page: #f2f8fa;
+  --surface: #ffffff;
+  --surface-2: #f6fbfc;
+  --text: #12313b;
+  --muted: #68858e;
+  --border: #dbe9ed;
+  --shadow: 0 10px 30px rgba(18, 49, 59, .07);
+}
+
+html[data-theme="dark"][data-template="nexora"] {
+  --primary: #45c9e8;
+  --primary-soft: rgba(23, 151, 184, .17);
+  --accent: #20d3e8;
+  --page: #0d171b;
+  --surface: #142329;
+  --surface-2: #192b32;
+  --text: #ebf8fa;
+  --muted: #8eabb4;
+  --border: #294049;
+  --shadow: 0 12px 32px rgba(0, 0, 0, .2);
+}
+
+html[data-template="nexora"] .sidebar .submenu.level-1 > .submenu-inner > .nav-item,
+html[data-template="nexora"] .sidebar .submenu.level-1 > .submenu-inner > .nav-parent,
+html[data-template="nexora"] .sidebar .submenu.level-2 > .submenu-inner > .nav-item,
+html[data-template="nexora"] .sidebar .submenu.level-2 > .submenu-inner > .nav-parent,
+html[data-template="nexora"] .sidebar .submenu.level-3 > .submenu-inner > .nav-item,
+html[data-template="nexora"] .sidebar .submenu.level-3 > .submenu-inner > .nav-parent {
+  border: 1px solid color-mix(in srgb, var(--border), transparent 22%);
+  box-shadow: 0 3px 8px rgba(18, 49, 59, .04);
+}
+
+html[data-template="nexora"] .sidebar .submenu .nav-item.active {
+  color: #fff;
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--primary), transparent 72%) !important;
+}
+
+html[data-template="nexora"] .sidebar .submenu .nav-item.active .menu-bootstrap-icon {
+  filter: brightness(0) invert(1);
+}
+
+/* The indentation belongs to the box, not to its icon: deeper rows keep their icon close to the left edge. */
+.sidebar .submenu.level-1 > .submenu-inner > .nav-item.has-menu-visual,
+.sidebar .submenu.level-1 > .submenu-inner > .nav-parent.has-menu-visual { padding-left: 23px !important; }
+.sidebar .submenu.level-2 > .submenu-inner > .nav-item.has-menu-visual,
+.sidebar .submenu.level-2 > .submenu-inner > .nav-parent.has-menu-visual,
+.sidebar .submenu.level-3 > .submenu-inner > .nav-item.has-menu-visual,
+.sidebar .submenu.level-3 > .submenu-inner > .nav-parent.has-menu-visual { padding-left: 14px !important; }
+.sidebar .submenu.level-2 .nav-icon,
+.sidebar .submenu.level-3 .nav-icon { margin-left: 0; }
+
+.auth-profile-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Global compact density: every data-entry form shares the same tighter rhythm. */
+html[data-layout-density="compact"] main .content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) {
+  min-height: 34px;
+  height: 34px;
+  padding: 4px 10px;
+  line-height: 1.2;
+}
+
+html[data-layout-density="compact"] main .content textarea {
+  min-height: 72px;
+  padding: 7px 10px;
+  line-height: 1.3;
+}
+
+html[data-layout-density="compact"] main .content :is(.profile-field, .form-field, .form-group) {
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+html[data-layout-density="compact"] main .content :is(.profile-field, .form-field, .form-group) > label,
+html[data-layout-density="compact"] main .content .profile-field label {
+  margin: 0 0 4px;
+  line-height: 1.15;
+}
+
+html[data-layout-density="compact"] main .content :is(.form-grid, .profile-form-grid, .profile-security-grid) {
+  gap: 10px;
+}
+
+html[data-layout-density="compact"] main .content :is(.profile-card, .form-card, .form-panel) {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+html[data-layout-density="compact"] main .content :is(.profile-submit, .btn, button[type="submit"]) {
+  min-height: 34px;
+  height: 34px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .profile-hero { grid-template-columns: 1fr; }
+  .profile-hero-media { min-height: 130px; padding: 22px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.2); }
+  .profile-security-grid { grid-template-columns: 1fr; }
+}

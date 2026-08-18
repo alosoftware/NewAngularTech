@@ -1,0 +1,127 @@
+/* Azioni primarie: solo i comandi che confermano o creano dati. */
+.profile-submit,
+.admin-new,
+.users-add-button,
+.backup-button,
+.menu-order-save {
+    border-color: var(--primary);
+    color: #fff;
+    background: var(--primary);
+}
+
+/* Azioni secondarie e di annullamento: sempre neutre e riconoscibili. */
+.modal-cancel-button,
+.btn.secondary {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.modal-cancel-button:hover,
+.modal-cancel-button:focus,
+.btn.secondary:hover,
+.btn.secondary:focus {
+    border-color: color-mix(in srgb,var(--muted),var(--border) 45%);
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+.api-copy-button {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    background: transparent;
+    box-shadow: none;
+}
+
+.api-copy-button:hover,
+.api-copy-button:focus {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.api-copy-button img {
+    filter: none;
+    opacity: .82;
+}
+
+/* Icone azione nelle celle Tabulator: fondo neutro, solo bordo tematico. */
+.tabulator .tabulator-cell .user-edit-button,
+.tabulator .tabulator-cell .api-table-copy {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--primary);
+    border-radius: 9px;
+    color: var(--primary);
+    background: transparent;
+    box-shadow: none;
+}
+
+.tabulator .tabulator-cell .user-edit-button:hover,
+.tabulator .tabulator-cell .user-edit-button:focus,
+.tabulator .tabulator-cell .api-table-copy:hover,
+.tabulator .tabulator-cell .api-table-copy:focus {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary),transparent 84%);
+}
+
+.tabulator .tabulator-cell .user-edit-button img,
+.tabulator .tabulator-cell .api-table-copy img {
+    width: 15px;
+    height: 15px;
+    filter: none;
+    opacity: .82;
+}
+
+/* Rimozione/eliminazione resta un’azione pericolosa, non un’azione primaria. */
+.tabulator .tabulator-cell .favorite-remove-button {
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    border: 1px solid #cf4053;
+    border-radius: 8px;
+    color: #cf4053;
+    background: transparent;
+    box-shadow: none;
+}
+
+.tabulator .tabulator-cell .favorite-remove-button:hover,
+.tabulator .tabulator-cell .favorite-remove-button:focus {
+    color: #fff;
+    background: #cf4053;
+}
+
+.tabulator .tabulator-cell button:disabled {
+    border-color: var(--border);
+    color: var(--muted);
+    background: var(--surface-2);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+/* Comandi di avviso o distruttivi mantengono una semantica propria. */
+.api-regenerate-button {
+    border-color: rgba(183,107,0,.42);
+    color: #9a6400;
+    background: rgba(245,158,11,.09);
+}
+
+.menu-delete-button,
+.history-clear-button {
+    border-color: rgba(207,64,83,.38);
+    color: #c83246;
+    background: rgba(220,53,69,.08);
+}
+
+[data-theme="dark"] .tabulator .tabulator-cell .user-edit-button img,
+[data-theme="dark"] .tabulator .tabulator-cell .api-table-copy img,
+[data-theme="dark"] .api-copy-button img {
+    filter: invert(1);
+}
