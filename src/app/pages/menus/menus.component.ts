@@ -19,7 +19,7 @@ export class MenusComponent implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     id: [''],
-    code: ['', Validators.required],
+    code: [''],
     title: ['', Validators.required],
     menuType: ['FIRST_LEVEL'],
     parentId: [''],

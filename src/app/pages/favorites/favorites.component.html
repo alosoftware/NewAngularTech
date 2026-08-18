@@ -31,8 +31,28 @@
         <tbody>
           <tr *ngFor="let row of filteredItems(); let index = index">
             <td class="favorite-order">
-              <button type="button" class="table-link" (click)="moveUp(index)" [disabled]="index === 0 || saving">↑</button>
-              <button type="button" class="table-link" (click)="moveDown(index)" [disabled]="index === payload.items.length - 1 || saving">↓</button>
+              <button
+                type="button"
+                class="table-link table-order-button"
+                (click)="moveUp(index)"
+                [disabled]="index === 0 || saving"
+                aria-label="Sposta in alto"
+                title="Sposta in alto">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 3.5l4 4H9.25v5h-2.5v-5H4l4-4z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="table-link table-order-button"
+                (click)="moveDown(index)"
+                [disabled]="index === payload.items.length - 1 || saving"
+                aria-label="Sposta in basso"
+                title="Sposta in basso">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 12.5l-4-4h2.75v-5h2.5v5H12l-4 4z" />
+                </svg>
+              </button>
             </td>
             <td>
               <a class="table-page-link" [routerLink]="toRoute(row.fullUrl)">
@@ -41,7 +61,7 @@
               </a>
             </td>
             <td>{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
-            <td><button class="table-link" type="button" (click)="remove(row)" [disabled]="saving">Rimuovi</button></td>
+            <td><button class="table-link table-remove-button" type="button" (click)="remove(row)" [disabled]="saving">Rimuovi</button></td>
           </tr>
           <tr *ngIf="!filteredItems().length">
             <td colspan="4" class="empty-row">Nessun preferito disponibile.</td>
