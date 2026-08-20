@@ -137,6 +137,7 @@ button {
 
 .mat-mdc-form-field,
 .mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
 .mat-mdc-option,
 .mat-datepicker-content,
 .mat-mdc-datepicker-content,
@@ -173,4 +174,11 @@ button {
   border: 1px solid color-mix(in srgb, var(--border), #9aa6b2 28%);
   border-radius: 16px;
   box-shadow: 0 18px 38px rgba(20, 31, 61, 0.14);
+}
+
+.mat-mdc-autocomplete-panel {
+  border: 1px solid color-mix(in srgb, var(--border), #9aa6b2 22%);
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 14px 32px rgba(20, 31, 61, 0.14) !important;
 }

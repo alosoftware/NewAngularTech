@@ -1,20 +1,23 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTimepickerModule } from '@angular/material/timepicker';
-import { finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, debounceTime, distinctUntilChanged, finalize, map, of, switchMap, tap } from 'rxjs';
 import { TestUiItem, TestUiOption, TestUiPayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-test-ui',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatCheckboxModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTimepickerModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatAutocompleteModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTimepickerModule],
   standalone: true,
   templateUrl: './test-ui.component.html',
   styleUrl: './test-ui.component.css'
@@ -23,6 +26,15 @@ export class TestUiComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly fixedCategoryOptions: TestUiOption[] = [
+    { code: 'RETAIL', label: 'Retail' },
+    { code: 'OUTLET', label: 'Outlet' },
+    { code: 'SUPERMARKET', label: 'Supermarket' },
+    { code: 'FRANCHISE', label: 'Franchise' },
+    { code: 'ONLINE', label: 'Online' }
+  ];
+  readonly referenceUserSearchControl = new FormControl<string | TestUiOption>('', { nonNullable: true });
   readonly openingDatePickerControl = new FormControl<Date | null>(null);
   readonly openingTimePickerControl = new FormControl<Date | null>(null);
   readonly closingTimePickerControl = new FormControl<Date | null>(null);
@@ -41,6 +53,10 @@ export class TestUiComponent implements OnInit {
     email: [''],
     phone: [''],
     website: [''],
+    profileId: [''],
+    referenceUserId: [''],
+    referenceUserLabel: [''],
+    menuIds: this.fb.nonNullable.control<string[]>([]),
     category: ['RETAIL', Validators.required],
     salesChannels: this.fb.nonNullable.control<string[]>([]),
     isActive: [true],
@@ -76,7 +92,10 @@ export class TestUiComponent implements OnInit {
     geoPointWkt: ['']
   });
 
-  payload: TestUiPayload = { items: [], categoryOptions: [], salesChannelOptions: [] };
+  payload: TestUiPayload = { items: [], categoryOptions: [], salesChannelOptions: [], profileOptions: [], menuOptions: [] };
+  userLookupOptions: TestUiOption[] = [];
+  userLookupLoading = false;
+  selectedReferenceUserLabel = '';
   filter = '';
   loading = true;
   saving = false;
@@ -87,6 +106,7 @@ export class TestUiComponent implements OnInit {
 
   ngOnInit(): void {
     this.bindPickerControls();
+    this.bindReferenceUserLookup();
     this.load();
   }
 
@@ -111,6 +131,7 @@ export class TestUiComponent implements OnInit {
 
   openNew(): void {
     this.form.reset(this.defaultFormValue());
+    this.resetReferenceUserLookup('', '');
     this.syncPickerControlsFromForm();
     this.auditCreatedAt = '';
     this.auditUpdatedAt = '';
@@ -130,6 +151,10 @@ export class TestUiComponent implements OnInit {
       email: item.email,
       phone: item.phone,
       website: item.website,
+      profileId: item.profileId,
+      referenceUserId: item.referenceUserId,
+      referenceUserLabel: item.referenceUserLabel,
+      menuIds: [...item.menuIds],
       category: item.category || 'RETAIL',
       salesChannels: [...item.salesChannels],
       isActive: item.isActive,
@@ -164,6 +189,7 @@ export class TestUiComponent implements OnInit {
       longitude: item.longitude,
       geoPointWkt: item.geoPointWkt
     });
+    this.resetReferenceUserLookup(item.referenceUserId, item.referenceUserLabel);
     this.syncPickerControlsFromForm();
     this.auditCreatedAt = item.createdAt || '';
     this.auditUpdatedAt = item.updatedAt || '';
@@ -225,6 +251,35 @@ export class TestUiComponent implements OnInit {
     );
   }
 
+  hasMenu(menuId: string): boolean {
+    return this.form.controls.menuIds.value.includes(menuId);
+  }
+
+  toggleMenu(menuId: string, selected: boolean): void {
+    const current = this.form.controls.menuIds.value;
+    const next = selected
+      ? current.includes(menuId) ? current : [...current, menuId]
+      : current.filter((id) => id !== menuId);
+    this.form.controls.menuIds.setValue(next);
+    this.form.controls.menuIds.markAsDirty();
+  }
+
+  selectReferenceUser(event: MatAutocompleteSelectedEvent): void {
+    const option = event.option.value as TestUiOption;
+    this.selectedReferenceUserLabel = option.label;
+    this.form.controls.referenceUserId.setValue(option.code);
+    this.form.controls.referenceUserLabel.setValue(option.label);
+    this.referenceUserSearchControl.setValue(option, { emitEvent: false });
+  }
+
+  clearReferenceUser(): void {
+    this.resetReferenceUserLookup('', '');
+    this.form.controls.referenceUserId.markAsDirty();
+  }
+
+  readonly displayLookupOption = (value: string | TestUiOption): string =>
+    typeof value === 'string' ? value : value?.label || '';
+
   hasSalesChannel(code: string): boolean {
     return this.form.controls.salesChannels.value.includes(code);
   }
@@ -281,7 +336,11 @@ export class TestUiComponent implements OnInit {
       email: '',
       phone: '',
       website: '',
-      category: this.payload.categoryOptions[0]?.code || 'RETAIL',
+      profileId: '',
+      referenceUserId: '',
+      referenceUserLabel: '',
+      menuIds: [],
+      category: this.fixedCategoryOptions[0]?.code || 'RETAIL',
       salesChannels: [],
       isActive: true,
       isFlagship: false,
@@ -348,6 +407,45 @@ export class TestUiComponent implements OnInit {
       this.form.controls.lastInventoryAt.setValue(currentDate ? `${currentDate}T${nextTime}` : '');
       this.form.controls.lastInventoryAt.markAsDirty();
     });
+  }
+
+  private bindReferenceUserLookup(): void {
+    this.referenceUserSearchControl.valueChanges.pipe(
+      tap((value) => {
+        if (typeof value === 'string' && value.trim() !== this.selectedReferenceUserLabel) {
+          this.selectedReferenceUserLabel = '';
+          this.form.controls.referenceUserId.setValue('');
+          this.form.controls.referenceUserLabel.setValue('');
+        }
+      }),
+      map((value) => typeof value === 'string' ? value.trim() : ''),
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap((query) => {
+        if (query.length < 2) {
+          this.userLookupLoading = false;
+          return of<TestUiOption[]>([]);
+        }
+        this.userLookupLoading = true;
+        return this.api.lookupTestUiUsers(this.auth.requireToken(), query).pipe(
+          catchError(() => of<TestUiOption[]>([])),
+          finalize(() => {
+            this.userLookupLoading = false;
+          })
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((options) => {
+      this.userLookupOptions = options;
+    });
+  }
+
+  private resetReferenceUserLookup(id: string, label: string): void {
+    this.selectedReferenceUserLabel = label || '';
+    this.form.controls.referenceUserId.setValue(id || '');
+    this.form.controls.referenceUserLabel.setValue(label || '');
+    this.referenceUserSearchControl.setValue(label || '', { emitEvent: false });
+    this.userLookupOptions = [];
   }
 
   private syncPickerControlsFromForm(): void {

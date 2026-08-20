@@ -105,12 +105,6 @@
               <input matInput formControlName="shortLabel" maxlength="12">
             </mat-form-field>
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Categoria</mat-label>
-              <select matNativeControl formControlName="category">
-                <option *ngFor="let option of payload.categoryOptions" [value]="option.code">{{ option.label }}</option>
-              </select>
-            </mat-form-field>
-            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
               <mat-label>Partita IVA</mat-label>
               <input matInput formControlName="vatNumber">
             </mat-form-field>
@@ -130,6 +124,70 @@
               <mat-label>Sito web</mat-label>
               <input matInput formControlName="website">
             </mat-form-field>
+          </div>
+        </section>
+
+        <section class="test-ui-section">
+          <div class="test-ui-section-heading">
+            <h3>Selezioni codice / valore</h3>
+            <p>Elenco fisso, elenco SQL, ricerca parziale server-side e selezione multipla a chips.</p>
+          </div>
+          <div class="profile-form-grid test-ui-grid test-ui-selection-grid">
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Categoria (elenco fisso)</mat-label>
+              <select matNativeControl formControlName="category">
+                <option *ngFor="let option of fixedCategoryOptions" [value]="option.code">{{ option.label }}</option>
+              </select>
+            </mat-form-field>
+
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Profilo associato (query SQL)</mat-label>
+              <select matNativeControl formControlName="profileId">
+                <option value="">Nessun profilo</option>
+                <option *ngFor="let option of payload.profileOptions" [value]="option.code">{{ option.label }}</option>
+              </select>
+            </mat-form-field>
+
+            <div class="profile-field lookup-field">
+              <mat-form-field class="portal-material-field lookup-material-field" appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Utente referente (ricerca SQL parziale)</mat-label>
+                <input
+                  matInput
+                  type="text"
+                  autocomplete="off"
+                  [formControl]="referenceUserSearchControl"
+                  [matAutocomplete]="referenceUserAutocomplete"
+                  placeholder="Digita almeno 2 caratteri">
+                <button
+                  *ngIf="referenceUserSearchControl.value"
+                  matSuffix
+                  class="lookup-clear-button"
+                  type="button"
+                  aria-label="Rimuovi utente referente"
+                  (click)="clearReferenceUser()">×</button>
+                <mat-autocomplete
+                  #referenceUserAutocomplete="matAutocomplete"
+                  [displayWith]="displayLookupOption"
+                  (optionSelected)="selectReferenceUser($event)">
+                  <mat-option *ngFor="let option of userLookupOptions" [value]="option">{{ option.label }}</mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+              <small class="lookup-help">{{ userLookupLoading ? 'Ricerca in corso…' : 'Ricerca per nome, cognome, email o codice.' }}</small>
+            </div>
+
+            <div class="profile-field wide test-ui-chip-field">
+              <span class="test-ui-chip-label">Menu associati (query SQL, selezione multipla)</span>
+              <mat-chip-listbox class="test-ui-menu-chips" multiple aria-label="Menu associati">
+                <mat-chip-option
+                  *ngFor="let option of payload.menuOptions"
+                  class="test-ui-menu-chip"
+                  [selected]="hasMenu(option.code)"
+                  (selectionChange)="toggleMenu(option.code, $event.selected)">
+                  {{ option.label }}
+                </mat-chip-option>
+              </mat-chip-listbox>
+              <small class="lookup-help">Ogni chip funziona come un bottone acceso/spento; il payload contiene solo i codici selezionati.</small>
+            </div>
           </div>
         </section>
 

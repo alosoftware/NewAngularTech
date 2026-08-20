@@ -22,6 +22,7 @@ import {
   ShellData,
   SmtpSettings,
   TestUiItem,
+  TestUiOption,
   TestUiPayload,
   VersionsPayload,
   UserPayload,
@@ -68,6 +69,10 @@ export class ApiService {
 
   saveTestUi(token: string, payload: TestUiItem): Observable<TestUiPayload> {
     return this.post<TestUiPayload>('test-ui', { token, action: 'save', ...payload });
+  }
+
+  lookupTestUiUsers(token: string, query: string): Observable<TestUiOption[]> {
+    return this.post<TestUiOption[]>('test-ui', { token, action: 'lookupUsers', query });
   }
 
   users(token: string): Observable<UsersPayload> {

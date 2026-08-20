@@ -129,6 +129,10 @@ export interface TestUiItem {
   email: string;
   phone: string;
   website: string;
+  profileId: string;
+  referenceUserId: string;
+  referenceUserLabel: string;
+  menuIds: string[];
   category: string;
   salesChannels: string[];
   isActive: boolean;
@@ -170,6 +174,8 @@ export interface TestUiPayload {
   items: TestUiItem[];
   categoryOptions: TestUiOption[];
   salesChannelOptions: TestUiOption[];
+  profileOptions: TestUiOption[];
+  menuOptions: TestUiOption[];
 }
 
 export interface Role {
