@@ -1,3 +1,107 @@
+@import '@angular/material/prebuilt-themes/azure-blue.css';
+
+html {
+  --portal-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --primary: #3157dc;
+  --primary-soft: #eef2ff;
+  --accent: #22c7d5;
+  --page: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #fafbfc;
+  --text: #17213d;
+  --muted: #78829d;
+  --border: #e5e8ef;
+  --shadow: 0 18px 48px rgba(25, 36, 65, 0.08);
+  --mat-sys-primary: var(--primary);
+  --mat-sys-secondary: var(--accent);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-container: var(--surface-2);
+  --mat-sys-surface-container-high: color-mix(in srgb, var(--surface-2), #ffffff 14%);
+  --mat-sys-surface-container-highest: color-mix(in srgb, var(--surface-2), #ffffff 26%);
+  --mat-sys-background: var(--page);
+  --mat-sys-on-surface: var(--text);
+  --mat-sys-on-surface-variant: var(--muted);
+  --mat-sys-on-background: var(--text);
+  --mat-sys-outline: var(--border);
+  --mat-sys-outline-variant: color-mix(in srgb, var(--border), transparent 16%);
+  --mat-app-background-color: var(--page);
+  --mat-app-text-color: var(--text);
+  --mat-select-panel-background-color: var(--surface);
+  --mat-select-enabled-trigger-text-color: var(--text);
+  --mat-select-placeholder-text-color: var(--muted);
+  --mat-select-enabled-arrow-color: var(--muted);
+  --mat-select-focused-arrow-color: var(--primary);
+  --mat-option-label-text-color: var(--text);
+  --mat-option-selected-state-label-text-color: var(--primary);
+  --mat-option-hover-state-layer-color: color-mix(in srgb, var(--primary), transparent 92%);
+  --mat-option-focus-state-layer-color: color-mix(in srgb, var(--primary), transparent 90%);
+  --mdc-outlined-text-field-label-text-font: var(--portal-font-family);
+  --mat-form-field-container-text-font: var(--portal-font-family);
+  --mat-form-field-subscript-text-font: var(--portal-font-family);
+  --mat-option-label-text-font: var(--portal-font-family);
+}
+
+html[data-theme='dark'] {
+  --primary: #7890ff;
+  --primary-soft: rgba(83, 105, 226, 0.16);
+  --accent: #35d1dc;
+  --page: #111318;
+  --surface: #191c23;
+  --surface-2: #20242d;
+  --text: #eef1f7;
+  --muted: #949db0;
+  --border: #2b303b;
+  --shadow: 0 22px 56px rgba(0, 0, 0, 0.24);
+}
+
+html[data-template='ocean'] {
+  --primary: #087ea4;
+  --primary-soft: #e6f7fb;
+  --accent: #00b8d4;
+}
+
+html[data-template='emerald'] {
+  --primary: #16845b;
+  --primary-soft: #e9f7f1;
+  --accent: #51b98c;
+}
+
+html[data-template='sunset'] {
+  --primary: #e3602c;
+  --primary-soft: #fff0e9;
+  --accent: #f59e42;
+}
+
+html[data-template='berry'] {
+  --primary: #a43b76;
+  --primary-soft: #faeefa;
+  --accent: #d764a6;
+}
+
+html[data-template='royal'] {
+  --primary: #6941c6;
+  --primary-soft: #f1edff;
+  --accent: #9270df;
+}
+
+html[data-template='graphite'] {
+  --primary: #475467;
+  --primary-soft: #eef1f4;
+  --accent: #7b8798;
+}
+
+html[data-template='ruby'] {
+  --primary: #bf2f45;
+  --primary-soft: #fff0f2;
+  --accent: #e15b6e;
+}
+
+html[data-template='amber'] {
+  --primary: #b76b00;
+  --primary-soft: #fff6df;
+  --accent: #e9a323;
+}
+
 html,
 body {
   margin: 0;
@@ -7,7 +111,7 @@ body {
 body {
   background: #f5f6f8;
   color: #15244a;
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--portal-font-family);
   transition: background 0.18s ease, color 0.18s ease;
 }
 
@@ -29,4 +133,44 @@ select,
 textarea,
 button {
   font: inherit;
+}
+
+.mat-mdc-form-field,
+.mat-mdc-select-panel,
+.mat-mdc-option,
+.mat-datepicker-content,
+.mat-mdc-datepicker-content,
+.mat-timepicker-panel,
+.mat-timepicker-toggle,
+.mat-calendar,
+.mat-calendar-table,
+.mat-calendar-body,
+.mat-calendar-header,
+.mat-calendar-controls,
+.mat-calendar-period-button,
+.mat-calendar-previous-button,
+.mat-calendar-next-button,
+.mat-mdc-checkbox,
+.mdc-label {
+  font-family: var(--portal-font-family) !important;
+}
+
+.cdk-overlay-container,
+.cdk-overlay-connected-position-bounding-box,
+.cdk-overlay-pane {
+  z-index: 2400 !important;
+}
+
+.mat-datepicker-content,
+.mat-mdc-datepicker-content {
+  border: 1px solid color-mix(in srgb, var(--border), #9aa6b2 28%);
+  border-radius: 16px;
+  box-shadow: 0 18px 38px rgba(20, 31, 61, 0.14);
+  padding-bottom: 6px;
+}
+
+.mat-timepicker-panel {
+  border: 1px solid color-mix(in srgb, var(--border), #9aa6b2 28%);
+  border-radius: 16px;
+  box-shadow: 0 18px 38px rgba(20, 31, 61, 0.14);
 }

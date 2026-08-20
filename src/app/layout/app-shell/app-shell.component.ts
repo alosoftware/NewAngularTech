@@ -147,6 +147,7 @@ export class AppShellComponent implements OnInit {
       '/auth-settings': 'Autenticazione',
       '/profile': 'Profilo',
       '/template': 'Template',
+      '/test-ui': 'Test UI',
       '/system-versions': 'Versioni sistema',
       '/application-logs': 'Log sistema',
       '/privacy': 'Informativa privacy',

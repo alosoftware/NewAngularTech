@@ -21,6 +21,8 @@ import {
   ProfilesPayload,
   ShellData,
   SmtpSettings,
+  TestUiItem,
+  TestUiPayload,
   VersionsPayload,
   UserPayload,
   UsersPayload
@@ -58,6 +60,14 @@ export class ApiService {
 
   saveOrganization(token: string, organization: Organization): Observable<Organization[]> {
     return this.post<Organization[]>('organizations', { token, action: 'save', ...organization });
+  }
+
+  testUi(token: string): Observable<TestUiPayload> {
+    return this.post<TestUiPayload>('test-ui', { token, action: 'list' });
+  }
+
+  saveTestUi(token: string, payload: TestUiItem): Observable<TestUiPayload> {
+    return this.post<TestUiPayload>('test-ui', { token, action: 'save', ...payload });
   }
 
   users(token: string): Observable<UsersPayload> {

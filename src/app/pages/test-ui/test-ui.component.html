@@ -1,0 +1,271 @@
+<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+
+<div class="users-page test-ui-page">
+  <div class="admin-heading users-heading">
+    <div>
+      <h1>Test UI</h1>
+      <p>Schermata campione per definire gli standard grafici di tabelle e modali usando la tabella MySQL <strong>testui</strong>.</p>
+    </div>
+    <button class="admin-new users-add-button" type="button" (click)="openNew()">Nuovo record testui</button>
+  </div>
+
+  <section class="users-table-card">
+    <div class="users-table-toolbar">
+      <label class="users-search">
+        <input [(ngModel)]="filter" placeholder="Cerca per codice, denominazione, canale o categoria...">
+      </label>
+      <div class="users-toolbar-actions">
+        <span class="users-counter"><strong>{{ payload.items.length }}</strong> record demo</span>
+      </div>
+    </div>
+
+    <div class="management-table simple-table" *ngIf="!loading; else testUiLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Codice</th>
+            <th>Negozio</th>
+            <th>Categoria</th>
+            <th>Canali</th>
+            <th>Stato</th>
+            <th>Metriche</th>
+            <th>Aggiornamento</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredRows()">
+            <td class="mono">{{ row.code }}</td>
+            <td>
+              <strong>{{ row.name }}</strong>
+              <small>{{ row.website || row.email || '—' }}</small>
+            </td>
+            <td>{{ optionLabel(payload.categoryOptions, row.category) }}</td>
+            <td>{{ channelsLabel(row) }}</td>
+            <td>
+              <span class="test-ui-status" [class.inactive]="!row.isActive">{{ statusLabel(row) }}</span>
+            </td>
+            <td>
+              <strong>{{ row.employeesTiny || '0' }}</strong> addetti
+              <small>ricavi {{ row.revenueDecimal || '—' }}</small>
+            </td>
+            <td>{{ row.updatedAt || row.createdAt || '—' }}</td>
+            <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
+          </tr>
+          <tr *ngIf="!filteredRows().length">
+            <td colspan="8" class="test-ui-empty">Nessun record corrisponde al filtro inserito.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<ng-template #testUiLoading>
+  <div class="simple-loading">Caricamento tabella Test UI...</div>
+</ng-template>
+
+<div class="app-modal-backdrop user-editor-modal test-ui-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" role="dialog" aria-modal="true">
+    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">UI Standards Lab</span>
+          <h2 class="modal-title">{{ form.value.id ? 'Modifica record testui' : 'Nuovo record testui' }}</h2>
+          <p>Questa modale raccoglie un esempio reale di quasi tutte le tipologie di campi utili nei moduli amministrativi.</p>
+        </div>
+        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+      </div>
+
+      <div class="modal-body">
+        <section class="test-ui-section">
+          <div class="test-ui-section-heading">
+            <h3>Anagrafica</h3>
+            <p>Dati base del negozio demo e riferimenti pubblici.</p>
+          </div>
+          <div class="profile-form-grid test-ui-grid">
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>UUID</mat-label>
+              <input matInput formControlName="uuid" placeholder="Generato automaticamente se vuoto">
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Codice</mat-label>
+              <input matInput class="mono" formControlName="code" placeholder="TUI001">
+            </mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Nome negozio</mat-label>
+              <input matInput formControlName="name">
+            </mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Ragione sociale</mat-label>
+              <input matInput formControlName="legalName">
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Short label</mat-label>
+              <input matInput formControlName="shortLabel" maxlength="12">
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Categoria</mat-label>
+              <select matNativeControl formControlName="category">
+                <option *ngFor="let option of payload.categoryOptions" [value]="option.code">{{ option.label }}</option>
+              </select>
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Partita IVA</mat-label>
+              <input matInput formControlName="vatNumber">
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Codice fiscale</mat-label>
+              <input matInput formControlName="taxCode">
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="email" type="email">
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Telefono</mat-label>
+              <input matInput formControlName="phone">
+            </mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Sito web</mat-label>
+              <input matInput formControlName="website">
+            </mat-form-field>
+          </div>
+        </section>
+
+        <section class="test-ui-section">
+          <div class="test-ui-section-heading">
+            <h3>Checkbox e set</h3>
+            <p>Qui definiamo lo standard dei check compatti da riutilizzare nelle altre modali.</p>
+          </div>
+          <div class="test-ui-toggle-row">
+            <mat-checkbox class="test-ui-inline-check material-check" color="primary" formControlName="isActive">Record attivo</mat-checkbox>
+            <mat-checkbox class="test-ui-inline-check material-check" color="primary" formControlName="isFlagship">Punto vendita flagship</mat-checkbox>
+            <mat-checkbox class="test-ui-inline-check material-check" color="primary" formControlName="hasParking">Parcheggio disponibile</mat-checkbox>
+          </div>
+          <div class="test-ui-checklist">
+            <mat-checkbox
+              *ngFor="let option of payload.salesChannelOptions"
+              class="test-ui-channel-check material-check"
+              color="primary"
+              [checked]="hasSalesChannel(option.code)"
+              (change)="toggleSalesChannel(option.code, $any($event).checked)">
+              {{ option.label }}
+            </mat-checkbox>
+          </div>
+        </section>
+
+        <section class="test-ui-section">
+          <div class="test-ui-section-heading">
+            <h3>Numerici e metriche</h3>
+            <p>Varianti standard per interi, decimali liberi, valuta euro e percentuali.</p>
+          </div>
+          <div class="profile-form-grid test-ui-grid">
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--integer" appearance="outline" subscriptSizing="dynamic"><mat-label>Addetti (intero / tinyint)</mat-label><input matInput formControlName="employeesTiny" type="number" inputmode="numeric" step="1"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--integer" appearance="outline" subscriptSizing="dynamic"><mat-label>Casse (intero / smallint)</mat-label><input matInput formControlName="cashDesksSmall" type="number" inputmode="numeric" step="1"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--integer" appearance="outline" subscriptSizing="dynamic"><mat-label>Articoli stock (intero / mediumint)</mat-label><input matInput formControlName="stockItemsMedium" type="number" inputmode="numeric" step="1"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--integer" appearance="outline" subscriptSizing="dynamic"><mat-label>Scontrini annui (intero / int)</mat-label><input matInput formControlName="yearlyReceiptsInt" type="number" inputmode="numeric" step="1"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--integer" appearance="outline" subscriptSizing="dynamic"><mat-label>Rif. esterno (intero / bigint)</mat-label><input matInput formControlName="externalRefBigint" type="number" inputmode="numeric" step="1"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--currency" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Ricavi (valuta euro / decimal)</mat-label>
+              <span matTextPrefix class="numeric-affix numeric-affix--prefix">€</span>
+              <input matInput formControlName="revenueDecimal" type="number" inputmode="decimal" step="0.01" (blur)="normalizeRevenueCurrency()">
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--percentage" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Sconto (percentuale / numeric)</mat-label>
+              <input matInput formControlName="discountNumeric" type="number" inputmode="decimal" step="any">
+              <span matTextSuffix class="numeric-affix numeric-affix--suffix">%</span>
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--decimal" appearance="outline" subscriptSizing="dynamic"><mat-label>Scontrino medio (decimale / float)</mat-label><input matInput formControlName="averageTicketFloat" type="number" inputmode="decimal" step="any"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--decimal" appearance="outline" subscriptSizing="dynamic"><mat-label>Rating (decimale / double)</mat-label><input matInput formControlName="ratingDouble" type="number" inputmode="decimal" step="any"></mat-form-field>
+            <div class="profile-field portal-material-field test-ui-demo-action">
+              <button class="table-link table-edit-button" type="button">Bottone demo</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="test-ui-section">
+          <div class="test-ui-section-heading">
+            <h3>Date, orari e coordinate</h3>
+            <p>Campi `time`, `date`, `year`, `datetime`, coordinate e `POINT`.</p>
+          </div>
+          <div class="profile-form-grid test-ui-grid">
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Apertura</mat-label>
+              <input matInput [matTimepicker]="openingTimePicker" [formControl]="openingTimePickerControl" readonly>
+              <mat-timepicker-toggle matIconSuffix [for]="openingTimePicker"></mat-timepicker-toggle>
+              <mat-timepicker #openingTimePicker></mat-timepicker>
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Chiusura</mat-label>
+              <input matInput [matTimepicker]="closingTimePicker" [formControl]="closingTimePickerControl" readonly>
+              <mat-timepicker-toggle matIconSuffix [for]="closingTimePicker"></mat-timepicker-toggle>
+              <mat-timepicker #closingTimePicker></mat-timepicker>
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Data apertura</mat-label>
+              <input matInput [matDatepicker]="openingDatePicker" [formControl]="openingDatePickerControl">
+              <mat-datepicker-toggle matIconSuffix [for]="openingDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #openingDatePicker></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--integer" appearance="outline" subscriptSizing="dynamic"><mat-label>Anno contratto</mat-label><input matInput formControlName="contractYear" type="number" inputmode="numeric" step="1" min="1901" max="2155"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Data ultimo inventario</mat-label>
+              <input matInput [matDatepicker]="lastInventoryDatePicker" [formControl]="lastInventoryDatePickerControl">
+              <mat-datepicker-toggle matIconSuffix [for]="lastInventoryDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #lastInventoryDatePicker></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Ora ultimo inventario</mat-label>
+              <input matInput [matTimepicker]="lastInventoryTimePicker" [formControl]="lastInventoryTimePickerControl" readonly>
+              <mat-timepicker-toggle matIconSuffix [for]="lastInventoryTimePicker"></mat-timepicker-toggle>
+              <mat-timepicker #lastInventoryTimePicker></mat-timepicker>
+            </mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--decimal" appearance="outline" subscriptSizing="dynamic"><mat-label>Latitudine</mat-label><input matInput formControlName="latitude" type="number" inputmode="decimal" step="any"></mat-form-field>
+            <mat-form-field class="profile-field portal-material-field numeric-field numeric-field--decimal" appearance="outline" subscriptSizing="dynamic"><mat-label>Longitudine</mat-label><input matInput formControlName="longitude" type="number" inputmode="decimal" step="any"></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>POINT WKT</mat-label><input matInput class="mono" formControlName="geoPointWkt" placeholder="POINT(12.3456789 41.9876543)"></mat-form-field>
+          </div>
+        </section>
+
+        <section class="test-ui-section">
+          <div class="test-ui-section-heading">
+            <h3>Testi e JSON</h3>
+            <p>Esempi di `char`, `varchar`, `text`, `mediumtext`, `longtext` e `json`.</p>
+          </div>
+          <div class="profile-form-grid test-ui-grid">
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Short note</mat-label><textarea matInput formControlName="shortNote" rows="2"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Descrizione</mat-label><textarea matInput formControlName="description" rows="3"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Note interne</mat-label><textarea matInput formControlName="internalNotes" rows="4"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Note legali</mat-label><textarea matInput formControlName="legalNotes" rows="4"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Config JSON</mat-label><textarea matInput class="mono" formControlName="configJson" rows="5" placeholder='{"theme":"sunset","flags":["beta"]}'></textarea></mat-form-field>
+          </div>
+        </section>
+
+        <section class="test-ui-section">
+          <div class="test-ui-section-heading">
+            <h3>Binari e blob</h3>
+            <p>Hex per `binary/varbinary` e Base64 per `blob`.</p>
+          </div>
+          <div class="profile-form-grid test-ui-grid">
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Code binary HEX (16 byte)</mat-label><textarea matInput class="mono" formControlName="codeBinaryHex" rows="2"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Token varbinary HEX</mat-label><textarea matInput class="mono" formControlName="tokenVarbinaryHex" rows="2"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Tiny blob Base64</mat-label><textarea matInput class="mono" formControlName="tinyBlobBase64" rows="2"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Logo blob Base64</mat-label><textarea matInput class="mono" formControlName="logoBlobBase64" rows="2"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Attachment mediumblob Base64</mat-label><textarea matInput class="mono" formControlName="attachmentMediumblobBase64" rows="3"></textarea></mat-form-field>
+            <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Archive longblob Base64</mat-label><textarea matInput class="mono" formControlName="archiveLongblobBase64" rows="3"></textarea></mat-form-field>
+          </div>
+        </section>
+
+        <div class="test-ui-audit" *ngIf="auditCreatedAt || auditUpdatedAt">
+          <span><strong>Creato:</strong> {{ auditCreatedAt || '—' }}</span>
+          <span><strong>Aggiornato:</strong> {{ auditUpdatedAt || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva record testui' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

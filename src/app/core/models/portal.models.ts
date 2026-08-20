@@ -112,6 +112,66 @@ export interface Organization {
   createdAt?: string;
 }
 
+export interface TestUiOption {
+  code: string;
+  label: string;
+}
+
+export interface TestUiItem {
+  id?: string;
+  uuid: string;
+  code: string;
+  name: string;
+  legalName: string;
+  shortLabel: string;
+  vatNumber: string;
+  taxCode: string;
+  email: string;
+  phone: string;
+  website: string;
+  category: string;
+  salesChannels: string[];
+  isActive: boolean;
+  isFlagship: boolean;
+  hasParking: boolean;
+  employeesTiny: string;
+  cashDesksSmall: string;
+  stockItemsMedium: string;
+  yearlyReceiptsInt: string;
+  externalRefBigint: string;
+  revenueDecimal: string;
+  discountNumeric: string;
+  averageTicketFloat: string;
+  ratingDouble: string;
+  openingTime: string;
+  closingTime: string;
+  openingDate: string;
+  contractYear: string;
+  lastInventoryAt: string;
+  shortNote: string;
+  description: string;
+  internalNotes: string;
+  legalNotes: string;
+  configJson: string;
+  codeBinaryHex: string;
+  tokenVarbinaryHex: string;
+  tinyBlobBase64: string;
+  logoBlobBase64: string;
+  attachmentMediumblobBase64: string;
+  archiveLongblobBase64: string;
+  latitude: string;
+  longitude: string;
+  geoPointWkt: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TestUiPayload {
+  items: TestUiItem[];
+  categoryOptions: TestUiOption[];
+  salesChannelOptions: TestUiOption[];
+}
+
 export interface Role {
   id: string;
   code: string;

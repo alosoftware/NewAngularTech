@@ -55,6 +55,7 @@ export function menuUrlToRoute(url: string, fallback = ''): string {
     'auth-settings.php': '/auth-settings',
     'profile.php': '/profile',
     'template.php': '/template',
+    '#test-ui': '/test-ui',
     'system-versions.php': '/system-versions',
     'application-logs.php': '/application-logs',
     'privacy.php': '/privacy',

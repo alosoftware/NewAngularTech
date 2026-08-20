@@ -1,0 +1,408 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .cdk-overlay-container,
+:host ::ng-deep .cdk-overlay-connected-position-bounding-box,
+:host ::ng-deep .cdk-overlay-pane {
+  z-index: 2400 !important;
+}
+
+.simple-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.simple-table th,
+.simple-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e9eef6;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table-link:not(.table-edit-button) {
+  border: 0;
+  background: transparent;
+  color: #3157dc;
+  font-weight: 700;
+}
+
+.simple-loading {
+  padding: 28px;
+  color: #60728b;
+}
+
+.test-ui-page {
+  gap: 24px;
+}
+
+.management-table td strong {
+  display: block;
+  color: #17324d;
+}
+
+.management-table td small {
+  display: block;
+  margin-top: 4px;
+  color: #6e7f95;
+  font-size: 0.78rem;
+}
+
+.mono {
+  font-family: 'SFMono-Regular', 'Menlo', 'Monaco', monospace;
+  font-size: 0.86rem;
+}
+
+.test-ui-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #ecf8f2;
+  color: #16845b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.test-ui-status.inactive {
+  background: #fff3f0;
+  color: #c2543f;
+}
+
+.test-ui-empty {
+  text-align: center;
+  color: #7a8ca5;
+}
+
+.test-ui-editor-modal .modal-dialog {
+  max-width: min(1180px, calc(100vw - 40px));
+  max-height: calc(100vh - 32px);
+  margin: 16px auto;
+  display: flex;
+}
+
+.test-ui-editor-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+}
+
+.test-ui-editor-modal .modal-header,
+.test-ui-editor-modal .modal-footer {
+  flex: 0 0 auto;
+}
+
+.test-ui-editor-modal .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --mdc-outlined-text-field-container-shape: 16px;
+  --mdc-outlined-text-field-outline-color: var(--border);
+  --mdc-outlined-text-field-hover-outline-color: color-mix(in srgb, var(--primary), var(--border) 48%);
+  --mdc-outlined-text-field-focus-outline-color: var(--primary);
+  --mdc-outlined-text-field-label-text-color: #000000;
+  --mdc-outlined-text-field-hover-label-text-color: #000000;
+  --mdc-outlined-text-field-focus-label-text-color: var(--primary);
+  --mdc-outlined-text-field-label-text-weight: 700;
+  --mdc-outlined-text-field-input-text-color: var(--text);
+  --mdc-outlined-text-field-input-text-placeholder-color: color-mix(in srgb, var(--muted), transparent 12%);
+  --mdc-outlined-text-field-caret-color: var(--primary);
+  --mat-form-field-container-height: 38px;
+  --mat-form-field-container-text-size: 0.95rem;
+  --mat-form-field-container-text-line-height: 1.05rem;
+  --mat-form-field-container-text-weight: 400;
+  --mat-form-field-subscript-text-size: 0.72rem;
+  --mat-form-field-container-vertical-padding: 6px;
+  --mat-form-field-enabled-select-arrow-color: var(--muted);
+  --mat-form-field-focus-select-arrow-color: var(--primary);
+  --mat-select-panel-background-color: var(--surface);
+  --mat-select-enabled-trigger-text-color: var(--text);
+  --mat-select-placeholder-text-color: var(--muted);
+  --mat-option-label-text-color: var(--text);
+  --mat-option-selected-state-label-text-color: var(--primary);
+  --mat-option-hover-state-layer-color: color-mix(in srgb, var(--primary), transparent 92%);
+  --mat-option-focus-state-layer-color: color-mix(in srgb, var(--primary), transparent 90%);
+  --mdc-checkbox-selected-checkmark-color: #ffffff;
+  --mdc-checkbox-selected-focus-icon-color: var(--primary);
+  --mdc-checkbox-selected-hover-icon-color: var(--primary);
+  --mdc-checkbox-selected-icon-color: var(--primary);
+  --mdc-checkbox-unselected-icon-color: color-mix(in srgb, var(--muted), transparent 6%);
+  --mdc-checkbox-unselected-hover-icon-color: var(--text);
+  --mdc-checkbox-unselected-focus-icon-color: var(--text);
+  --mdc-checkbox-unselected-pressed-icon-color: var(--primary);
+  --mdc-checkbox-state-layer-size: 18px;
+  --mdc-checkbox-state-layer-shape: 6px;
+}
+
+.test-ui-section + .test-ui-section {
+  margin-top: 24px;
+}
+
+.test-ui-section {
+  padding: 18px;
+  border: 1px solid #e6edf5;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+}
+
+.test-ui-section-heading {
+  margin-bottom: 16px;
+}
+
+.test-ui-section-heading h3 {
+  margin: 0;
+  color: #17324d;
+  font-size: 1rem;
+}
+
+.test-ui-section-heading p {
+  margin: 6px 0 0;
+  color: #6a7a8f;
+  font-size: 0.85rem;
+}
+
+.test-ui-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.profile-field {
+  min-width: 0;
+}
+
+.profile-field.wide {
+  grid-column: 1 / -1;
+}
+
+.portal-material-field {
+  width: 100%;
+}
+
+.portal-material-field .mono {
+  font-family: 'SFMono-Regular', 'Menlo', 'Monaco', monospace;
+}
+
+.test-ui-demo-action {
+  display: flex;
+  align-items: flex-start;
+  min-height: 38px;
+  padding-top: 0;
+  transform: translateY(-4px);
+}
+
+.test-ui-demo-action .table-edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 14px;
+}
+
+.test-ui-editor-modal :where(textarea.mat-mdc-input-element) {
+  resize: vertical;
+  min-height: 58px;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field) {
+  display: block;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field-subscript-wrapper) {
+  display: none;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-text-field-wrapper) {
+  background: var(--surface);
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field-infix) {
+  min-height: 38px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  display: flex;
+  align-items: center;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-text-field-wrapper) {
+  min-height: 38px;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-select .mat-mdc-text-field-wrapper) {
+  min-height: 38px;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-select .mat-mdc-form-field-infix) {
+  min-height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-select-trigger) {
+  min-height: 38px;
+  height: 38px;
+  line-height: 1.05rem;
+  align-items: center;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-select-value),
+.test-ui-editor-modal :where(.mat-mdc-select-placeholder) {
+  line-height: 1.05rem;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-native-select .mat-mdc-text-field-wrapper) {
+  min-height: 38px;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-native-select .mat-mdc-form-field-infix) {
+  min-height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.test-ui-editor-modal :where(select.mat-mdc-native-select-input) {
+  min-height: 38px;
+  height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.05rem;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-form-field .mdc-floating-label) {
+  color: #000000;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.test-ui-editor-modal input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.test-ui-editor-modal input[type='number']::-webkit-inner-spin-button,
+.test-ui-editor-modal input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.test-ui-editor-modal .numeric-affix {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.test-ui-editor-modal .numeric-affix--prefix {
+  margin-right: 6px;
+}
+
+.test-ui-editor-modal .numeric-affix--suffix {
+  margin-left: 6px;
+}
+
+.test-ui-editor-modal :where(.mat-mdc-input-element) {
+  line-height: 1.05rem;
+}
+
+.test-ui-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.test-ui-inline-check,
+.test-ui-channel-check {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid #dce5f1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17324d;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.material-check {
+  margin: 0;
+}
+
+.test-ui-editor-modal :where(.material-check .mdc-form-field) {
+  min-height: 24px;
+  color: #17324d;
+  font-size: 0.86rem;
+  line-height: 1.3;
+  align-items: center;
+}
+
+.test-ui-editor-modal :where(.material-check .mdc-checkbox) {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  padding: 0;
+  margin-right: 8px;
+}
+
+.test-ui-editor-modal :where(.material-check .mat-mdc-checkbox-touch-target) {
+  width: 18px;
+  height: 18px;
+}
+
+.test-ui-editor-modal :where(.material-check .mdc-checkbox__background) {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.test-ui-editor-modal :where(.material-check .mdc-label) {
+  color: #17324d;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.test-ui-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.test-ui-audit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f4f7fb;
+  color: #52657d;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 900px) {
+  .test-ui-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .simple-table {
+    overflow-x: auto;
+  }
+
+  .test-ui-editor-modal .modal-dialog {
+    max-width: calc(100vw - 18px);
+    max-height: calc(100vh - 18px);
+    margin: 9px auto;
+  }
+
+  .test-ui-editor-modal .modal-content {
+    max-height: calc(100vh - 18px);
+  }
+}
