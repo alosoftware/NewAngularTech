@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -10,14 +10,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, distinctUntilChanged, finalize, map, of, switchMap, tap } from 'rxjs';
+import { Subject, catchError, debounceTime, distinctUntilChanged, finalize, map, of, switchMap, tap } from 'rxjs';
 import { TestUiItem, TestUiOption, TestUiPayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { TableSortButtonComponent, TableSortDirection } from '../../shared/components/table-sort-button/table-sort-button.component';
 
 @Component({
   selector: 'app-test-ui',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatAutocompleteModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTimepickerModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatAutocompleteModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTimepickerModule, TableSortButtonComponent],
   standalone: true,
   templateUrl: './test-ui.component.html',
   styleUrl: './test-ui.component.css'
@@ -27,6 +28,8 @@ export class TestUiComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly filterChanges = new Subject<string>();
+  readonly pageSizeOptions = [15, 25, 50, 100];
   readonly fixedCategoryOptions: TestUiOption[] = [
     { code: 'RETAIL', label: 'Retail' },
     { code: 'OUTLET', label: 'Outlet' },
@@ -92,14 +95,19 @@ export class TestUiComponent implements OnInit {
     geoPointWkt: ['']
   });
 
-  payload: TestUiPayload = { items: [], categoryOptions: [], salesChannelOptions: [], profileOptions: [], menuOptions: [] };
+  payload: TestUiPayload = { items: [], categoryOptions: [], salesChannelOptions: [], profileOptions: [], menuOptions: [], page: 1, pageSize: 15, totalPages: 1, totalRecords: 0, sortField: '', sortDirection: '' };
   userLookupOptions: TestUiOption[] = [];
   userLookupLoading = false;
   selectedReferenceUserLabel = '';
   filter = '';
+  currentPage = 1;
+  pageSize = 15;
+  sortField = '';
+  sortDirection: TableSortDirection = '';
   loading = true;
   saving = false;
   error = '';
+  searchHelpOpen = false;
   modalOpen = false;
   auditCreatedAt = '';
   auditUpdatedAt = '';
@@ -107,26 +115,64 @@ export class TestUiComponent implements OnInit {
   ngOnInit(): void {
     this.bindPickerControls();
     this.bindReferenceUserLookup();
+    this.bindTableFilter();
     this.load();
   }
 
-  filteredRows(): TestUiItem[] {
-    const query = this.filter.trim().toLowerCase();
-    const rows = [...this.payload.items].sort((a, b) => a.code.localeCompare(b.code) || a.name.localeCompare(b.name));
-    if (!query) {
-      return rows;
+  @HostListener('document:keydown.escape')
+  closeSearchHelp(): void {
+    this.searchHelpOpen = false;
+  }
+
+  onFilterChange(value: string): void {
+    this.filter = value;
+    this.filterChanges.next(value);
+  }
+
+  onPageSizeChange(value: string | number): void {
+    this.pageSize = Number(value);
+    this.currentPage = 1;
+    this.load();
+  }
+
+  goToPage(page: number): void {
+    const target = Math.max(1, Math.min(page, this.payload.totalPages));
+    if (target === this.currentPage || this.loading) {
+      return;
     }
-    return rows.filter((item) =>
-      [
-        item.code,
-        item.name,
-        item.legalName,
-        item.category,
-        item.email,
-        item.website,
-        item.salesChannels.join(' ')
-      ].join(' ').toLowerCase().includes(query)
-    );
+    this.currentPage = target;
+    this.load();
+  }
+
+  toggleSort(column: string): void {
+    if (this.sortField !== column) {
+      this.sortField = column;
+      this.sortDirection = 'asc';
+    } else if (this.sortDirection === 'asc') {
+      this.sortDirection = 'desc';
+    } else {
+      this.sortField = '';
+      this.sortDirection = '';
+    }
+    this.currentPage = 1;
+    this.load();
+  }
+
+  ariaSort(column: string): 'ascending' | 'descending' | null {
+    if (this.sortField !== column || !this.sortDirection) {
+      return null;
+    }
+    return this.sortDirection === 'asc' ? 'ascending' : 'descending';
+  }
+
+  displayedRangeStart(): number {
+    return this.payload.totalRecords === 0 ? 0 : ((this.payload.page - 1) * this.payload.pageSize) + 1;
+  }
+
+  displayedRangeEnd(): number {
+    return this.payload.totalRecords === 0
+      ? 0
+      : Math.min(this.payload.page * this.payload.pageSize, this.payload.totalRecords);
   }
 
   openNew(): void {
@@ -221,13 +267,17 @@ export class TestUiComponent implements OnInit {
       longitude: this.numericPayloadValue(rawValue.longitude),
       openingDate: this.formatDateOnly(rawValue.openingDate),
       lastInventoryAt: this.formatDateTimeLocal(rawValue.lastInventoryAt)
-    }).pipe(
+    }, this.currentPage, this.pageSize, this.filter, this.sortField, this.sortDirection).pipe(
       finalize(() => {
         this.saving = false;
       })
     ).subscribe({
       next: (payload) => {
         this.payload = payload;
+        this.currentPage = payload.page;
+        this.pageSize = payload.pageSize;
+        this.sortField = payload.sortField;
+        this.sortDirection = payload.sortDirection;
         this.modalOpen = false;
       },
       error: (err: Error) => {
@@ -309,17 +359,33 @@ export class TestUiComponent implements OnInit {
 
   private load(): void {
     this.loading = true;
-    this.api.testUi(this.auth.requireToken()).pipe(
+    this.api.testUi(this.auth.requireToken(), this.currentPage, this.pageSize, this.filter, this.sortField, this.sortDirection).pipe(
       finalize(() => {
         this.loading = false;
       })
     ).subscribe({
       next: (payload) => {
         this.payload = payload;
+        this.currentPage = payload.page;
+        this.pageSize = payload.pageSize;
+        this.sortField = payload.sortField;
+        this.sortDirection = payload.sortDirection;
       },
       error: (err: Error) => {
         this.error = err.message || 'Impossibile caricare i record Test UI.';
       }
+    });
+  }
+
+  private bindTableFilter(): void {
+    this.filterChanges.pipe(
+      map((value) => value.trim()),
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this.currentPage = 1;
+      this.load();
     });
   }
 

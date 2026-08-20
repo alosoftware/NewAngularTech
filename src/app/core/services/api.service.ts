@@ -63,12 +63,12 @@ export class ApiService {
     return this.post<Organization[]>('organizations', { token, action: 'save', ...organization });
   }
 
-  testUi(token: string): Observable<TestUiPayload> {
-    return this.post<TestUiPayload>('test-ui', { token, action: 'list' });
+  testUi(token: string, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<TestUiPayload> {
+    return this.post<TestUiPayload>('test-ui', { token, action: 'list', page, pageSize, query, sortField, sortDirection });
   }
 
-  saveTestUi(token: string, payload: TestUiItem): Observable<TestUiPayload> {
-    return this.post<TestUiPayload>('test-ui', { token, action: 'save', ...payload });
+  saveTestUi(token: string, payload: TestUiItem, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<TestUiPayload> {
+    return this.post<TestUiPayload>('test-ui', { token, action: 'save', page, pageSize, query, sortField, sortDirection, ...payload });
   }
 
   lookupTestUiUsers(token: string, query: string): Observable<TestUiOption[]> {

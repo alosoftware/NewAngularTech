@@ -21,6 +21,252 @@
   vertical-align: top;
 }
 
+.test-ui-sortable-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.test-ui-search-box input {
+  min-width: 0;
+}
+
+.test-ui-search-help-button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 70%);
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--primary-soft);
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.test-ui-search-help-button svg,
+.test-ui-help-heading-icon svg,
+.test-ui-help-card-title svg,
+.test-ui-help-notice svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.test-ui-search-help-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.test-ui-search-help-button:hover {
+  color: #fff;
+  background: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--primary), transparent 70%);
+}
+
+.test-ui-search-help-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary), transparent 72%);
+  outline-offset: 2px;
+}
+
+.test-ui-search-help-modal .modal-dialog {
+  max-width: min(860px, calc(100vw - 32px));
+}
+
+.test-ui-search-help-modal .modal-content {
+  max-height: calc(100vh - 48px);
+}
+
+.test-ui-search-help-modal .modal-header {
+  background:
+    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--primary), transparent 84%), transparent 40%),
+    var(--surface-2);
+}
+
+.test-ui-help-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.test-ui-help-heading-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--primary), color-mix(in srgb, var(--primary), #102131 42%));
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary), transparent 72%);
+}
+
+.test-ui-help-heading-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.test-ui-help-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-height: min(68vh, 660px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.test-ui-help-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: linear-gradient(145deg, var(--surface), var(--surface-2));
+}
+
+.test-ui-help-card.date-search,
+.test-ui-help-notice {
+  grid-column: 1 / -1;
+}
+
+.test-ui-help-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.test-ui-help-card-title > span {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-size: 0.84rem;
+  font-weight: 850;
+}
+
+.test-ui-help-card-title svg {
+  width: 17px;
+  height: 17px;
+}
+
+.test-ui-help-card h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.test-ui-help-card-title p,
+.test-ui-help-hint {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.69rem;
+  line-height: 1.45;
+}
+
+.test-ui-help-examples,
+.test-ui-help-date-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.test-ui-help-card code,
+.test-ui-help-notice code {
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 78%);
+  border-radius: 7px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-family: 'SFMono-Regular', 'Menlo', 'Monaco', monospace;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.test-ui-help-syntax-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.test-ui-help-syntax-list div,
+.test-ui-help-date-grid div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.test-ui-help-syntax-list code {
+  min-width: 44px;
+  text-align: center;
+}
+
+.test-ui-help-hint {
+  margin-top: 12px;
+}
+
+.test-ui-help-date-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.test-ui-help-date-grid div {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-2), var(--primary-soft) 24%);
+}
+
+.test-ui-help-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, #d99a18, transparent 58%);
+  border-radius: 13px;
+  color: color-mix(in srgb, #9a6700, var(--text) 25%);
+  background: color-mix(in srgb, #f5b942, transparent 89%);
+}
+
+.test-ui-help-notice svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.test-ui-help-notice p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.test-ui-help-notice strong {
+  color: var(--text);
+}
+
+.test-ui-search-help-modal .modal-footer {
+  justify-content: flex-end;
+}
+
+.test-ui-help-close-button {
+  min-width: 112px;
+}
+
 .table-link:not(.table-edit-button) {
   border: 0;
   background: transparent;
@@ -73,6 +319,113 @@
 .test-ui-empty {
   text-align: center;
   color: #7a8ca5;
+}
+
+.test-ui-paginator {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) auto minmax(210px, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.test-ui-paginator-summary strong,
+.test-ui-page-indicator strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.test-ui-paginator-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.test-ui-page-button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--primary);
+  cursor: pointer;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--text), transparent 94%);
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.test-ui-page-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.test-ui-page-button:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--primary), var(--border) 38%);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+
+.test-ui-page-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary), transparent 76%);
+  outline-offset: 2px;
+}
+
+.test-ui-page-button:disabled {
+  border-color: color-mix(in srgb, var(--border), transparent 18%);
+  background: color-mix(in srgb, var(--surface-2), transparent 12%);
+  color: color-mix(in srgb, var(--muted), transparent 52%);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.test-ui-page-indicator {
+  min-width: 116px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.test-ui-page-size {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.test-ui-page-size span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.test-ui-page-size select {
+  height: 34px;
+  min-width: 70px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 700;
+  outline: none;
+}
+
+.test-ui-page-size select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary), transparent 82%);
 }
 
 .test-ui-editor-modal .modal-dialog {
@@ -462,11 +815,71 @@
   .test-ui-grid {
     grid-template-columns: 1fr;
   }
+
+  .test-ui-paginator {
+    grid-template-columns: 1fr auto;
+  }
+
+  .test-ui-paginator-navigation {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .test-ui-paginator-summary {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .test-ui-page-size {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
 
 @media (max-width: 640px) {
   .simple-table {
     overflow-x: auto;
+  }
+
+  .test-ui-paginator {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 12px;
+  }
+
+  .test-ui-paginator-navigation {
+    order: 1;
+  }
+
+  .test-ui-paginator-summary {
+    order: 2;
+    text-align: center;
+  }
+
+  .test-ui-page-size {
+    order: 3;
+    justify-content: center;
+    justify-self: auto;
+  }
+
+  .test-ui-search-help-modal .modal-dialog {
+    max-width: calc(100vw - 18px);
+  }
+
+  .test-ui-help-body,
+  .test-ui-help-date-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .test-ui-help-card.date-search,
+  .test-ui-help-notice {
+    grid-column: auto;
+  }
+
+  .test-ui-help-heading-icon {
+    display: none;
   }
 
   .test-ui-editor-modal .modal-dialog {

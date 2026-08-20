@@ -1,0 +1,22 @@
+<button
+  class="table-sort-button"
+  type="button"
+  [class.active]="active"
+  [attr.title]="actionLabel"
+  [attr.aria-label]="actionLabel"
+  [attr.aria-pressed]="active"
+  (click)="sortChange.emit(column)">
+  @if (nextDirection === 'asc') {
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 18V6m0 0L3.8 9.2M7 6l3.2 3.2M13 17.5h7M13 13h5M13 8.5h3"/>
+    </svg>
+  } @else if (nextDirection === 'desc') {
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 6v12m0 0l-3.2-3.2M7 18l3.2-3.2M13 6.5h7M13 11h5M13 15.5h3"/>
+    </svg>
+  } @else {
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 17V7m0 0L4.5 9.5M7 7l2.5 2.5M17 7v10m0 0l-2.5-2.5M17 17l2.5-2.5M4 4l16 16"/>
+    </svg>
+  }
+</button>

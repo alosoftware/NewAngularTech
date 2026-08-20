@@ -176,6 +176,12 @@ export interface TestUiPayload {
   salesChannelOptions: TestUiOption[];
   profileOptions: TestUiOption[];
   menuOptions: TestUiOption[];
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  totalRecords: number;
+  sortField: string;
+  sortDirection: '' | 'asc' | 'desc';
 }
 
 export interface Role {

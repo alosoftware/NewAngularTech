@@ -1,0 +1,43 @@
+:host {
+  display: inline-flex;
+}
+
+.table-sort-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted), transparent 14%);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.table-sort-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.table-sort-button:hover,
+.table-sort-button.active {
+  border-color: color-mix(in srgb, var(--primary), var(--border) 45%);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.table-sort-button:hover {
+  transform: translateY(-1px);
+}
+
+.table-sort-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary), transparent 76%);
+  outline-offset: 1px;
+}
