@@ -100,24 +100,24 @@ export class ApiService {
     return this.post<ProfilesPayload>('profiles', { token, action: 'save', page, pageSize, query, sortField, sortDirection, ...profile });
   }
 
-  menus(token: string): Observable<MenusPayload> {
-    return this.post<MenusPayload>('menus', { token, action: 'list' });
+  menus(token: string, page?: number, pageSize?: number, query?: string, sortField?: string, sortDirection?: string): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'list', page, pageSize, query, sortField, sortDirection });
   }
 
-  saveMenu(token: string, menu: Record<string, unknown>): Observable<MenusPayload> {
-    return this.post<MenusPayload>('menus', { token, action: 'save', ...menu });
+  saveMenu(token: string, menu: Record<string, unknown>, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'save', page, pageSize, query, sortField, sortDirection, ...menu });
   }
 
   reorderMenus(token: string, items: Array<{ id: string; displayOrder: number }>): Observable<MenusPayload> {
     return this.post<MenusPayload>('menus', { token, action: 'reorder', items });
   }
 
-  deleteMenu(token: string, id: string): Observable<MenusPayload> {
-    return this.post<MenusPayload>('menus', { token, action: 'delete', id });
+  deleteMenu(token: string, id: string, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'delete', id, page, pageSize, query, sortField, sortDirection });
   }
 
-  saveSectionIcons(token: string, sectionIcons: Record<string, string>): Observable<MenusPayload> {
-    return this.post<MenusPayload>('menus', { token, action: 'saveSectionIcons', sectionIcons });
+  saveSectionIcons(token: string, sectionIcons: Record<string, string>, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<MenusPayload> {
+    return this.post<MenusPayload>('menus', { token, action: 'saveSectionIcons', sectionIcons, page, pageSize, query, sortField, sortDirection });
   }
 
   apiKeys(token: string): Observable<ApiKeysPayload> {

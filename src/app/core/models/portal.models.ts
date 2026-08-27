@@ -319,8 +319,15 @@ export interface MenuAdminSection {
 
 export interface MenusPayload {
   items: MenuAdminItem[];
+  allItems?: MenuAdminItem[];
   sections: MenuAdminSection[];
   iconOptions: MenuIconOption[];
+  page?: number;
+  pageSize?: number;
+  totalPages?: number;
+  totalRecords?: number;
+  sortField?: string;
+  sortDirection?: '' | 'asc' | 'desc';
 }
 
 export interface ApiKeyItem {

@@ -1,168 +1,108 @@
-<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+<div class="profile-alert error" role="alert" *ngIf="pageError">{{ pageError }}</div>
 
-<div class="users-page">
-  <div class="admin-heading users-heading">
-    <div>
-      <h1>Gestione menu</h1>
-      <p>Configura gerarchia, accessi, stile e ordinamento delle voci del portale.</p>
-    </div>
-    <div class="users-heading-actions">
-      <button class="modal-cancel-button section-settings-button" type="button" (click)="openSectionIcons()">Configura sezioni</button>
-      <button class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi menu</button>
-    </div>
-  </div>
+<div class="users-page menus-standard-page">
+  <app-page-header eyebrow="Amministrazione" title="Gestione menu" description="Configura gerarchia, accessi e aspetto delle voci di navigazione del portale.">
+    <button pageHeaderAction class="modal-cancel-button menus-sections-button" type="button" [disabled]="loading" (click)="openSectionIcons()">Configura sezioni</button>
+    <button pageHeaderAction class="admin-new menus-add-button" type="button" [disabled]="loading" (click)="openNew()">Aggiungi menu</button>
+  </app-page-header>
 
-  <section class="users-table-card">
-    <div class="users-table-toolbar">
-      <label class="users-search">
-        <input [(ngModel)]="filter" type="search" placeholder="Cerca menu, codice, link o genitore...">
-      </label>
-      <div class="users-toolbar-actions">
-        <span class="users-counter"><strong>{{ payload.items.length }}</strong> voci</span>
+  <app-table-card [loading]="loading" loadingLabel="Aggiornamento tabella menu in corso">
+    <div tableToolbar class="users-table-toolbar">
+      <div class="users-search menus-search-box">
+        <input [ngModel]="filter" (ngModelChange)="onFilterChange($event)" type="search" placeholder="Cerca menu, codice, link, genitore, tipo o accesso...">
+        <button class="menus-search-help-button" type="button" title="Guida alla ricerca menu" aria-label="Apri la guida alla ricerca menu" aria-haspopup="dialog" (click)="searchHelpOpen = true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg>
+        </button>
       </div>
+      <div class="users-toolbar-actions"><span class="users-counter"><strong>{{ payload.totalRecords ?? 0 }}</strong> voci</span></div>
     </div>
 
-    <div class="management-table simple-table" *ngIf="!loading; else menusLoading">
+    <div tableContent class="management-table simple-table">
       <table>
-        <thead>
-          <tr>
-            <th>Menu</th>
-            <th>Genitore</th>
-            <th>Tipo</th>
-            <th>Accesso</th>
-            <th>Ordine</th>
-            <th>Stato</th>
-            <th></th>
-          </tr>
-        </thead>
+        <thead><tr>
+          <th [attr.aria-sort]="ariaSort('menu')"><span class="menus-sortable-heading">Menu <app-table-sort-button column="menu" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+          <th [attr.aria-sort]="ariaSort('parent')"><span class="menus-sortable-heading">Genitore <app-table-sort-button column="parent" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+          <th [attr.aria-sort]="ariaSort('menuType')"><span class="menus-sortable-heading">Tipo <app-table-sort-button column="menuType" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+          <th [attr.aria-sort]="ariaSort('accessLevel')"><span class="menus-sortable-heading">Accesso <app-table-sort-button column="accessLevel" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+          <th [attr.aria-sort]="ariaSort('displayOrder')"><span class="menus-sortable-heading">Ordine <app-table-sort-button column="displayOrder" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+          <th [attr.aria-sort]="ariaSort('status')"><span class="menus-sortable-heading">Stato <app-table-sort-button column="status" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+          <th aria-label="Azioni"></th>
+        </tr></thead>
         <tbody>
-          <tr *ngFor="let row of filteredItems()">
-            <td>
-              <div class="menu-row-title">
-                <img class="menu-inline-icon" [src]="iconPath(row.iconCode)" alt="">
-                <span class="user-cell-copy">
-                  <strong>{{ row.title }}</strong>
-                  <small>{{ row.code }}</small>
-                </span>
-              </div>
-            </td>
+          <tr *ngFor="let row of payload.items">
+            <td><div class="menu-row-title"><img class="menu-inline-icon" [src]="iconPath(row.iconCode)" alt=""><span class="user-cell-copy"><strong>{{ row.title }}</strong><small>{{ row.code || 'SENZA CODICE' }}</small><small class="menu-link-copy">{{ row.link || '—' }}</small></span></div></td>
             <td>{{ row.parentTitle || '—' }}</td>
-            <td>{{ row.menuType }}</td>
-            <td>{{ row.accessLevel }}</td>
+            <td>{{ menuTypeLabel(row.menuType) }}</td>
+            <td>{{ accessLevelLabel(row.accessLevel) }}</td>
             <td>{{ row.displayOrder }}</td>
-            <td><span class="user-status" [class.active]="row.isActive">{{ row.isActive ? 'Attivo' : 'Nascosto' }}</span></td>
+            <td><span class="menus-status" [class.inactive]="!row.isActive">{{ row.isActive ? 'Attivo' : 'Nascosto' }}</span></td>
             <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
           </tr>
+          <tr *ngIf="!payload.items.length"><td colspan="7" class="menus-empty">Nessuna voce menu corrisponde al filtro inserito.</td></tr>
         </tbody>
       </table>
     </div>
-  </section>
+
+    <app-standard-table-paginator tableFooter [page]="payload.page ?? currentPage" [pageSize]="payload.pageSize ?? pageSize" [totalPages]="payload.totalPages ?? 1" [totalRecords]="payload.totalRecords ?? 0" [loading]="loading" ariaLabel="Navigazione pagine tabella menu" (pageChange)="goToPage($event)" (pageSizeChange)="onPageSizeChange($event)" />
+  </app-table-card>
 </div>
 
-<ng-template #menusLoading>
-  <div class="simple-loading">Caricamento menu...</div>
-</ng-template>
-
-<div class="app-modal-backdrop user-editor-modal menu-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" role="dialog" aria-modal="true">
-    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <span class="modal-eyebrow">Navigazione NewTech</span>
-          <h2 class="modal-title">{{ form.value.id ? 'Modifica menu' : 'Nuovo menu' }}</h2>
-          <p>Configura la voce e le relative autorizzazioni.</p>
-        </div>
-        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
-      </div>
-      <div class="modal-body">
-        <div class="profile-form-grid menu-form-grid">
-          <div class="profile-field"><label>Codice</label><input formControlName="code" placeholder="admin_profiles"></div>
-          <div class="profile-field"><label>Titolo</label><input formControlName="title" placeholder="Gestione profili"></div>
-          <div class="profile-field"><label>Tipo menu</label>
-            <select formControlName="menuType">
-              <option value="MASTER">Master / separatore</option>
-              <option value="FIRST_LEVEL">Primo livello</option>
-              <option value="SECOND_LEVEL">Secondo livello</option>
-            </select>
-          </div>
-          <div class="profile-field"><label>Menu genitore</label>
-            <select formControlName="parentId">
-              <option value="">Nessuno</option>
-              <option *ngFor="let parent of parentOptions()" [value]="parent.id">{{ parent.title }}</option>
-            </select>
-          </div>
-          <div class="profile-field"><label>Sezione</label>
-            <select formControlName="sectionName">
-              <option *ngFor="let section of payload.sections" [value]="section.name">{{ section.name }}</option>
-            </select>
-          </div>
-          <div class="profile-field"><label>Livello di accesso</label>
-            <select formControlName="accessLevel">
-              <option value="AUTHENTICATED">Utenti autenticati</option>
-              <option value="ADMIN">Amministratori</option>
-              <option value="SUPER_ADMIN">Solo super admin</option>
-            </select>
-          </div>
-          <div class="profile-field"><label>Stile</label>
-            <select formControlName="visualStyle">
-              <option value="ICON">Icona</option>
-              <option value="DOT">Pallino</option>
-            </select>
-          </div>
-          <div class="profile-field"><label>Ordine</label><input formControlName="displayOrder" type="number"></div>
-          <div class="profile-field"><label>Link</label><input formControlName="link" placeholder="admin-profiles.php"></div>
-          <div class="profile-field"><label>Icona</label>
-            <div class="icon-field">
-              <img class="menu-inline-icon preview" [src]="iconPath(form.value.iconCode || 'circle')" alt="">
-              <select formControlName="iconCode">
-                <option *ngFor="let icon of payload.iconOptions" [value]="icon.code">{{ icon.label }}</option>
-              </select>
-            </div>
-          </div>
-          <div class="profile-field"><label>Colore</label><input formControlName="colorCode" placeholder="#3157dc"></div>
-          <div class="profile-field wide"><label>Alt / Descrizione</label><input formControlName="altText"></div>
-        </div>
-
-        <label class="admin-switch user-active-switch"><input formControlName="isActive" type="checkbox"><span></span> Menu attivo</label>
-      </div>
-      <div class="modal-footer">
-        <button class="menu-delete-button" type="button" [hidden]="!form.value.id" (click)="deleteCurrent()">Elimina</button>
-        <span class="modal-footer-spacer"></span>
-        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
-        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva menu' }}</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="app-modal-backdrop user-editor-modal" *ngIf="sectionIconsOpen" (click)="sectionIconsOpen = false">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="dialog" aria-modal="true">
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <span class="modal-eyebrow">Navigazione NewTech</span>
-          <h2 class="modal-title">Icone delle sezioni</h2>
-          <p>Ogni sezione mostra l’icona qui configurata nel menu laterale.</p>
-        </div>
-        <button class="btn-close" type="button" (click)="sectionIconsOpen = false"></button>
-      </div>
-      <div class="modal-body">
-        <div class="profile-form-grid section-icon-grid">
-          <div class="profile-field" *ngFor="let section of sectionDraft">
-            <label>{{ section.name }}</label>
-            <div class="icon-field">
-              <img class="menu-inline-icon preview" [src]="iconPath(section.icon || 'circle')" alt="">
-              <select [(ngModel)]="section.icon" [ngModelOptions]="{ standalone: true }">
-                <option *ngFor="let icon of payload.iconOptions" [value]="icon.code">{{ icon.label }}</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="modal-cancel-button" type="button" (click)="sectionIconsOpen = false">Annulla</button>
-        <button class="profile-submit" type="button" [disabled]="saving" (click)="saveSectionIcons()">{{ saving ? 'Salvataggio...' : 'Salva icone' }}</button>
-      </div>
+<app-form-modal [open]="searchHelpOpen" size="md" labelledBy="menusSearchHelpTitle" (close)="closeSearchHelp()">
+  <div class="modal-content menus-search-help-content">
+    <div class="modal-header">
+      <div class="menus-help-heading"><span class="menus-help-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg></span><div><span class="modal-eyebrow">Ricerca server-side</span><h2 class="modal-title" id="menusSearchHelpTitle">Come cercare i menu</h2><p>Il filtro viene applicato automaticamente dopo 300 ms.</p></div></div>
+      <button class="btn-close" type="button" aria-label="Chiudi la guida" (click)="closeSearchHelp()"></button>
     </div>
+    <div class="modal-body menus-help-body">
+      <section class="menus-help-card"><div class="menus-help-card-title"><span>A</span><div><h3>Testo libero</h3><p>Cerca in titolo, codice, link, genitore, tipo, accesso e stato.</p></div></div><div class="menus-help-examples"><code>admin</code><code>profili</code><code>authenticated</code><code>attivo</code></div></section>
+      <section class="menus-help-card"><div class="menus-help-card-title"><span>#</span><div><h3>Ordine</h3><p>Numeri e operatori confrontano il valore della colonna Ordine.</p></div></div><div class="menus-help-examples"><code>10</code><code>&gt;10</code><code>&lt;=20</code><code>=0</code></div></section>
+      <aside class="menus-help-notice">La tabella non mostra date: le sintassi data previste dallo standard non vengono applicate a questa gestione.</aside>
+    </div>
+    <div class="modal-footer"><button class="profile-submit menus-help-close-button" type="button" (click)="closeSearchHelp()">Ho capito</button></div>
   </div>
-</div>
+</app-form-modal>
+
+<app-form-modal [open]="modalOpen" [closeDisabled]="saving" size="xl" labelledBy="menuEditorTitle" (close)="closeEditor()">
+  <form class="modal-content menus-editor-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-header"><div><span class="modal-eyebrow">Navigazione NewTech</span><h2 class="modal-title" id="menuEditorTitle">{{ form.value.id ? 'Modifica menu' : 'Nuovo menu' }}</h2><p>Configura la voce, la posizione e le relative autorizzazioni.</p></div><button class="btn-close" type="button" aria-label="Chiudi il form menu" [disabled]="saving" (click)="closeEditor()"></button></div>
+    <app-form-error-summary [error]="formError" />
+    <div class="modal-body">
+      <section class="menus-form-section">
+        <div class="menus-section-heading"><h3>Identità e gerarchia</h3><p>Definisci titolo, codice, posizione nel menu e destinazione.</p></div>
+        <div class="profile-form-grid menus-form-grid">
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Codice</mat-label><input matInput formControlName="code" maxlength="80" autocomplete="off" placeholder="admin_profiles"></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Titolo</mat-label><input matInput formControlName="title" autocomplete="off" placeholder="Gestione profili"></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Tipo menu</mat-label><select matNativeControl formControlName="menuType"><option value="MASTER">Master / separatore</option><option value="FIRST_LEVEL">Primo livello</option><option value="SECOND_LEVEL">Secondo livello</option></select></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Menu genitore</mat-label><select matNativeControl formControlName="parentId"><option value="">Nessuno</option><option *ngFor="let parent of parentOptions()" [value]="parent.id">{{ parent.title }}</option></select></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Sezione</mat-label><select matNativeControl formControlName="sectionName"><option *ngFor="let section of payload.sections" [value]="section.name">{{ section.name }}</option></select></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Ordine</mat-label><input matInput formControlName="displayOrder" type="number" inputmode="numeric" min="0" step="1"></mat-form-field>
+          <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Link</mat-label><input matInput formControlName="link" autocomplete="off" placeholder="admin-profiles.php"></mat-form-field>
+        </div>
+      </section>
+
+      <section class="menus-form-section">
+        <div class="menus-section-heading"><h3>Accesso e presentazione</h3><p>Scegli chi può vedere la voce e come viene rappresentata.</p></div>
+        <div class="profile-form-grid menus-form-grid">
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Livello di accesso</mat-label><select matNativeControl formControlName="accessLevel"><option value="AUTHENTICATED">Utenti autenticati</option><option value="ADMIN">Amministratori</option><option value="SUPER_ADMIN">Solo super admin</option></select></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Stile</mat-label><select matNativeControl formControlName="visualStyle"><option value="ICON">Icona</option><option value="DOT">Pallino</option></select></mat-form-field>
+          <div class="profile-field menus-icon-control"><img class="menu-inline-icon preview" [src]="iconPath(form.value.iconCode || 'circle')" alt="" aria-hidden="true"><mat-form-field class="portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Icona</mat-label><select matNativeControl formControlName="iconCode"><option *ngFor="let icon of payload.iconOptions" [value]="icon.code">{{ icon.label }}</option></select></mat-form-field></div>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Colore</mat-label><input matInput formControlName="colorCode" autocomplete="off" placeholder="#3157dc"></mat-form-field>
+          <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Alt / Descrizione</mat-label><input matInput formControlName="altText" autocomplete="off"></mat-form-field>
+        </div>
+        <div class="menus-toggle-row"><app-standard-toggle formControlName="isActive">Menu attivo</app-standard-toggle></div>
+      </section>
+    </div>
+    <div class="modal-footer"><button class="menus-delete-button" type="button" [hidden]="!form.value.id" [disabled]="saving" (click)="requestDelete()">Elimina</button><span class="modal-footer-spacer"></span><button class="modal-cancel-button" type="button" [disabled]="saving" (click)="closeEditor()">Annulla</button><button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva menu' }}</button></div>
+  </form>
+</app-form-modal>
+
+<app-form-modal [open]="sectionIconsOpen" [closeDisabled]="saving" size="md" labelledBy="sectionIconsTitle" (close)="closeSectionIcons()">
+  <div class="modal-content menus-sections-form">
+    <div class="modal-header"><div><span class="modal-eyebrow">Navigazione NewTech</span><h2 class="modal-title" id="sectionIconsTitle">Icone delle sezioni</h2><p>Ogni sezione mostra l’icona configurata nel menu laterale.</p></div><button class="btn-close" type="button" aria-label="Chiudi la configurazione sezioni" [disabled]="saving" (click)="closeSectionIcons()"></button></div>
+    <app-form-error-summary [error]="sectionError" />
+    <div class="modal-body"><div class="section-icon-grid"><div class="menus-section-icon-row" *ngFor="let section of sectionDraft"><img class="menu-inline-icon preview" [src]="iconPath(section.icon || 'circle')" alt="" aria-hidden="true"><mat-form-field class="portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>{{ section.name }}</mat-label><select matNativeControl [(ngModel)]="section.icon" [ngModelOptions]="{ standalone: true }"><option *ngFor="let icon of payload.iconOptions" [value]="icon.code">{{ icon.label }}</option></select></mat-form-field></div></div></div>
+    <div class="modal-footer"><button class="modal-cancel-button" type="button" [disabled]="saving" (click)="closeSectionIcons()">Annulla</button><button class="profile-submit" type="button" [disabled]="saving" (click)="saveSectionIcons()">{{ saving ? 'Salvataggio...' : 'Salva icone' }}</button></div>
+  </div>
+</app-form-modal>
+
+<app-confirm-dialog [open]="deleteConfirmOpen" [busy]="saving" [danger]="true" title="Eliminare la voce menu?" [message]="'La voce «' + (form.value.title || '') + '» verrà eliminata definitivamente.'" confirmLabel="Elimina definitivamente" (cancel)="cancelDelete()" (confirm)="deleteCurrent()" />
