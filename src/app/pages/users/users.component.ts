@@ -1,14 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Subject, debounceTime, distinctUntilChanged, finalize, map } from 'rxjs';
 import { Role, UserItem, UserPayload, UsersPayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { TableSortButtonComponent, TableSortDirection } from '../../shared/components/table-sort-button/table-sort-button.component';
 
 @Component({
   selector: 'app-users',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, TableSortButtonComponent],
+  standalone: true,
   templateUrl: './users.component.html',
   styleUrl: './users.component.css'
 })
@@ -16,6 +22,9 @@ export class UsersComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly filterChanges = new Subject<string>();
+  readonly pageSizeOptions = [15, 25, 50, 100];
 
   readonly form = this.fb.nonNullable.group({
     id: [''],
@@ -30,25 +39,81 @@ export class UsersComponent implements OnInit {
     isActive: [true]
   });
 
-  payload: UsersPayload = { users: [], roles: [], profiles: [] };
+  payload: UsersPayload = { users: [], roles: [], profiles: [], page: 1, pageSize: 15, totalPages: 1, totalRecords: 0, sortField: '', sortDirection: '' };
   filter = '';
+  currentPage = 1;
+  pageSize = 15;
+  sortField = '';
+  sortDirection: TableSortDirection = '';
   loading = true;
   saving = false;
   error = '';
+  searchHelpOpen = false;
   modalOpen = false;
 
   ngOnInit(): void {
+    this.bindTableFilter();
     this.load();
   }
 
-  filteredUsers(): UserItem[] {
-    const query = this.filter.trim().toLowerCase();
-    if (!query) {
-      return this.payload.users;
+  @HostListener('document:keydown.escape')
+  closeActiveModal(): void {
+    if (this.searchHelpOpen) {
+      this.searchHelpOpen = false;
+      return;
     }
-    return this.payload.users.filter((item) =>
-      [item.firstName, item.lastName, item.email, item.phone, item.roleName, item.profileName].join(' ').toLowerCase().includes(query)
-    );
+    this.modalOpen = false;
+  }
+
+  onFilterChange(value: string): void {
+    this.filter = value;
+    this.filterChanges.next(value);
+  }
+
+  onPageSizeChange(value: string | number): void {
+    this.pageSize = Number(value);
+    this.currentPage = 1;
+    this.load();
+  }
+
+  goToPage(page: number): void {
+    const target = Math.max(1, Math.min(page, this.payload.totalPages));
+    if (target === this.currentPage || this.loading) {
+      return;
+    }
+    this.currentPage = target;
+    this.load();
+  }
+
+  toggleSort(column: string): void {
+    if (this.sortField !== column) {
+      this.sortField = column;
+      this.sortDirection = 'asc';
+    } else if (this.sortDirection === 'asc') {
+      this.sortDirection = 'desc';
+    } else {
+      this.sortField = '';
+      this.sortDirection = '';
+    }
+    this.currentPage = 1;
+    this.load();
+  }
+
+  ariaSort(column: string): 'ascending' | 'descending' | null {
+    if (this.sortField !== column || !this.sortDirection) {
+      return null;
+    }
+    return this.sortDirection === 'asc' ? 'ascending' : 'descending';
+  }
+
+  displayedRangeStart(): number {
+    return this.payload.totalRecords === 0 ? 0 : ((this.payload.page - 1) * this.payload.pageSize) + 1;
+  }
+
+  displayedRangeEnd(): number {
+    return this.payload.totalRecords === 0
+      ? 0
+      : Math.min(this.payload.page * this.payload.pageSize, this.payload.totalRecords);
   }
 
   openNew(): void {
@@ -92,13 +157,14 @@ export class UsersComponent implements OnInit {
     this.saving = true;
     this.error = '';
     const payload = this.form.getRawValue() as UserPayload;
-    this.api.saveUser(this.auth.requireToken(), payload).pipe(
+    this.api.saveUser(this.auth.requireToken(), payload, this.currentPage, this.pageSize, this.filter, this.sortField, this.sortDirection).pipe(
       finalize(() => {
         this.saving = false;
       })
     ).subscribe({
       next: (data) => {
         this.payload = data;
+        this.syncTableState(data);
         this.modalOpen = false;
       },
       error: (err: Error) => {
@@ -111,19 +177,49 @@ export class UsersComponent implements OnInit {
     return this.payload.roles.find((role) => role.id === roleId)?.name || '—';
   }
 
+  loginMethodLabel(loginMethod: string): string {
+    return {
+      PASSWORD: 'Password',
+      EMAIL_OTP: 'Codice email',
+      PASSWORD_EMAIL_OTP: 'Password + email',
+      PASSWORD_TOTP: 'Password + Authenticator'
+    }[loginMethod] || loginMethod || '—';
+  }
+
   private load(): void {
     this.loading = true;
-    this.api.users(this.auth.requireToken()).pipe(
+    this.error = '';
+    this.api.users(this.auth.requireToken(), this.currentPage, this.pageSize, this.filter, this.sortField, this.sortDirection).pipe(
       finalize(() => {
         this.loading = false;
       })
     ).subscribe({
       next: (data) => {
         this.payload = data;
+        this.syncTableState(data);
       },
       error: (err: Error) => {
         this.error = err.message || 'Impossibile caricare gli utenti.';
       }
     });
+  }
+
+  private bindTableFilter(): void {
+    this.filterChanges.pipe(
+      map((value) => value.trim()),
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this.currentPage = 1;
+      this.load();
+    });
+  }
+
+  private syncTableState(payload: UsersPayload): void {
+    this.currentPage = payload.page;
+    this.pageSize = payload.pageSize;
+    this.sortField = payload.sortField;
+    this.sortDirection = payload.sortDirection;
   }
 }

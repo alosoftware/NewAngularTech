@@ -75,12 +75,12 @@ export class ApiService {
     return this.post<TestUiOption[]>('test-ui', { token, action: 'lookupUsers', query });
   }
 
-  users(token: string): Observable<UsersPayload> {
-    return this.post<UsersPayload>('users', { token, action: 'list' });
+  users(token: string, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<UsersPayload> {
+    return this.post<UsersPayload>('users', { token, action: 'list', page, pageSize, query, sortField, sortDirection });
   }
 
-  saveUser(token: string, user: UserPayload): Observable<UsersPayload> {
-    return this.post<UsersPayload>('users', { token, action: 'save', ...user });
+  saveUser(token: string, user: UserPayload, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<UsersPayload> {
+    return this.post<UsersPayload>('users', { token, action: 'save', page, pageSize, query, sortField, sortDirection, ...user });
   }
 
   deadlines(token: string): Observable<DeadlinePayload> {

@@ -226,6 +226,12 @@ export interface UsersPayload {
   users: UserItem[];
   roles: Role[];
   profiles: Profile[];
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  totalRecords: number;
+  sortField: string;
+  sortDirection: '' | 'asc' | 'desc';
 }
 
 export interface DeadlineUser {
