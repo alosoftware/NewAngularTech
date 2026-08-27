@@ -1,0 +1,16 @@
+@if (open) {
+  <div class="app-modal-backdrop user-editor-modal standard-form-modal" (click)="requestClose()">
+    <div
+      class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
+      [ngClass]="'standard-modal-' + size"
+      [attr.role]="dialogRole"
+      aria-modal="true"
+      [attr.aria-labelledby]="labelledBy"
+      [attr.aria-describedby]="describedBy || null"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (click)="$event.stopPropagation()">
+      <ng-content />
+    </div>
+  </div>
+}

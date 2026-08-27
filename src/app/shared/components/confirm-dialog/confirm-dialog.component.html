@@ -1,0 +1,20 @@
+<app-form-modal [open]="open" [closeDisabled]="busy" size="sm" dialogRole="alertdialog" labelledBy="standardConfirmDialogTitle" describedBy="standardConfirmDialogMessage" (close)="cancel.emit()">
+  <div class="modal-content confirm-dialog-content">
+    <div class="modal-header">
+      <div>
+        <span class="modal-eyebrow">Operazione da confermare</span>
+        <h2 class="modal-title" id="standardConfirmDialogTitle">{{ title }}</h2>
+      </div>
+      <button class="btn-close" type="button" aria-label="Chiudi conferma" [disabled]="busy" (click)="cancel.emit()"></button>
+    </div>
+    <div class="modal-body">
+      <p id="standardConfirmDialogMessage">{{ message }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel-button" type="button" [disabled]="busy" (click)="cancel.emit()">{{ cancelLabel }}</button>
+      <button class="confirm-dialog-action" type="button" [class.danger]="danger" [disabled]="busy" (click)="confirm.emit()">
+        {{ busy ? 'Operazione in corso...' : confirmLabel }}
+      </button>
+    </div>
+  </div>
+</app-form-modal>

@@ -14,6 +14,7 @@ import {
   LogsPayload,
   MenusPayload,
   Organization,
+  OrganizationsPayload,
   Preferences,
   PortalEnvelope,
   Profile,
@@ -55,12 +56,12 @@ export class ApiService {
     return this.post<DashboardData>('dashboard', { token });
   }
 
-  organizations(token: string): Observable<Organization[]> {
-    return this.post<Organization[]>('organizations', { token, action: 'list' });
+  organizations(token: string, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<OrganizationsPayload> {
+    return this.post<OrganizationsPayload>('organizations', { token, action: 'list', page, pageSize, query, sortField, sortDirection });
   }
 
-  saveOrganization(token: string, organization: Organization): Observable<Organization[]> {
-    return this.post<Organization[]>('organizations', { token, action: 'save', ...organization });
+  saveOrganization(token: string, organization: Organization, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<OrganizationsPayload> {
+    return this.post<OrganizationsPayload>('organizations', { token, action: 'save', page, pageSize, query, sortField, sortDirection, ...organization });
   }
 
   testUi(token: string, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<TestUiPayload> {
@@ -91,12 +92,12 @@ export class ApiService {
     return this.post<DeadlinePayload>('deadlines', { token, action: 'save', ...deadline });
   }
 
-  profiles(token: string): Observable<ProfilesPayload> {
-    return this.post<ProfilesPayload>('profiles', { token, action: 'list' });
+  profiles(token: string, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<ProfilesPayload> {
+    return this.post<ProfilesPayload>('profiles', { token, action: 'list', page, pageSize, query, sortField, sortDirection });
   }
 
-  saveProfile(token: string, profile: Profile): Observable<ProfilesPayload> {
-    return this.post<ProfilesPayload>('profiles', { token, action: 'save', ...profile });
+  saveProfile(token: string, profile: Profile, page: number, pageSize: number, query: string, sortField: string, sortDirection: string): Observable<ProfilesPayload> {
+    return this.post<ProfilesPayload>('profiles', { token, action: 'save', page, pageSize, query, sortField, sortDirection, ...profile });
   }
 
   menus(token: string): Observable<MenusPayload> {

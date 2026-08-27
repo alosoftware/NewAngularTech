@@ -1,4 +1,4 @@
-import { Component, forwardRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
@@ -13,8 +13,11 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   }]
 })
 export class StandardToggleComponent implements ControlValueAccessor {
+  @Input()
   checked = false;
+  @Input()
   disabled = false;
+  @Output() readonly checkedChange = new EventEmitter<boolean>();
 
   private onChange: (value: boolean) => void = () => undefined;
   onTouched: () => void = () => undefined;
@@ -41,6 +44,7 @@ export class StandardToggleComponent implements ControlValueAccessor {
     }
     this.checked = checked;
     this.onChange(checked);
+    this.checkedChange.emit(checked);
     this.onTouched();
   }
 }

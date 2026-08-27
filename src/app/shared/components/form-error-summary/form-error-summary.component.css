@@ -1,0 +1,16 @@
+:host {
+  display: contents;
+}
+
+.form-error-summary {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 10px 22px;
+  border-top: 1px solid color-mix(in srgb, #bf2f45, transparent 68%);
+  border-bottom: 1px solid color-mix(in srgb, #bf2f45, transparent 68%);
+  color: #a92339;
+  background: color-mix(in srgb, #bf2f45, transparent 92%);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}

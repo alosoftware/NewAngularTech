@@ -1,0 +1,22 @@
+:host {
+  display: contents;
+}
+
+.standard-form-modal .modal-dialog {
+  display: flex;
+  max-height: calc(100vh - 32px);
+  margin: 16px auto;
+}
+
+.standard-modal-sm { max-width: min(520px, calc(100vw - 40px)); }
+.standard-modal-md { max-width: min(760px, calc(100vw - 40px)); }
+.standard-modal-lg { max-width: min(900px, calc(100vw - 40px)); }
+.standard-modal-xl { max-width: min(1180px, calc(100vw - 40px)); }
+
+@media (max-width: 620px) {
+  .standard-form-modal .modal-dialog {
+    max-width: calc(100vw - 18px);
+    max-height: calc(100vh - 18px);
+    margin: 9px auto;
+  }
+}

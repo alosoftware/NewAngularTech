@@ -1,19 +1,24 @@
-import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Subject, debounceTime, distinctUntilChanged, finalize, map } from 'rxjs';
 import { Role, UserItem, UserPayload, UsersPayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { FormErrorSummaryComponent } from '../../shared/components/form-error-summary/form-error-summary.component';
+import { FormModalComponent } from '../../shared/components/form-modal/form-modal.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { StandardTablePaginatorComponent } from '../../shared/components/standard-table-paginator/standard-table-paginator.component';
+import { StandardToggleComponent } from '../../shared/components/standard-toggle/standard-toggle.component';
+import { TableCardComponent } from '../../shared/components/table-card/table-card.component';
 import { TableSortButtonComponent, TableSortDirection } from '../../shared/components/table-sort-button/table-sort-button.component';
 
 @Component({
   selector: 'app-users',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, TableSortButtonComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, FormErrorSummaryComponent, FormModalComponent, PageHeaderComponent, StandardTablePaginatorComponent, StandardToggleComponent, TableCardComponent, TableSortButtonComponent],
   standalone: true,
   templateUrl: './users.component.html',
   styleUrl: './users.component.css'
@@ -23,8 +28,9 @@ export class UsersComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
   private readonly filterChanges = new Subject<string>();
-  readonly pageSizeOptions = [15, 25, 50, 100];
+  private tableRequestId = 0;
 
   readonly form = this.fb.nonNullable.group({
     id: [''],
@@ -47,7 +53,8 @@ export class UsersComponent implements OnInit {
   sortDirection: TableSortDirection = '';
   loading = true;
   saving = false;
-  error = '';
+  pageError = '';
+  formError = '';
   searchHelpOpen = false;
   modalOpen = false;
 
@@ -56,13 +63,16 @@ export class UsersComponent implements OnInit {
     this.load();
   }
 
-  @HostListener('document:keydown.escape')
-  closeActiveModal(): void {
-    if (this.searchHelpOpen) {
-      this.searchHelpOpen = false;
+  closeSearchHelp(): void {
+    this.searchHelpOpen = false;
+  }
+
+  closeEditor(): void {
+    if (this.saving) {
       return;
     }
     this.modalOpen = false;
+    this.formError = '';
   }
 
   onFilterChange(value: string): void {
@@ -71,6 +81,9 @@ export class UsersComponent implements OnInit {
   }
 
   onPageSizeChange(value: string | number): void {
+    if (this.loading) {
+      return;
+    }
     this.pageSize = Number(value);
     this.currentPage = 1;
     this.load();
@@ -106,16 +119,6 @@ export class UsersComponent implements OnInit {
     return this.sortDirection === 'asc' ? 'ascending' : 'descending';
   }
 
-  displayedRangeStart(): number {
-    return this.payload.totalRecords === 0 ? 0 : ((this.payload.page - 1) * this.payload.pageSize) + 1;
-  }
-
-  displayedRangeEnd(): number {
-    return this.payload.totalRecords === 0
-      ? 0
-      : Math.min(this.payload.page * this.payload.pageSize, this.payload.totalRecords);
-  }
-
   openNew(): void {
     this.form.reset({
       id: '',
@@ -129,6 +132,7 @@ export class UsersComponent implements OnInit {
       profileId: '',
       isActive: true
     });
+    this.formError = '';
     this.modalOpen = true;
   }
 
@@ -145,17 +149,20 @@ export class UsersComponent implements OnInit {
       profileId: user.profileId,
       isActive: user.isActive
     });
+    this.formError = '';
     this.modalOpen = true;
   }
 
   save(): void {
     if (this.form.invalid || this.saving) {
       this.form.markAllAsTouched();
+      this.formError = 'Controlla i campi obbligatori evidenziati prima di salvare.';
+      this.focusFirstInvalidControl();
       return;
     }
 
     this.saving = true;
-    this.error = '';
+    this.formError = '';
     const payload = this.form.getRawValue() as UserPayload;
     this.api.saveUser(this.auth.requireToken(), payload, this.currentPage, this.pageSize, this.filter, this.sortField, this.sortDirection).pipe(
       finalize(() => {
@@ -166,9 +173,10 @@ export class UsersComponent implements OnInit {
         this.payload = data;
         this.syncTableState(data);
         this.modalOpen = false;
+        this.formError = '';
       },
       error: (err: Error) => {
-        this.error = err.message || 'Salvataggio utente non riuscito.';
+        this.formError = err.message || 'Salvataggio utente non riuscito.';
       }
     });
   }
@@ -187,19 +195,27 @@ export class UsersComponent implements OnInit {
   }
 
   private load(): void {
+    const requestId = ++this.tableRequestId;
     this.loading = true;
-    this.error = '';
+    this.pageError = '';
     this.api.users(this.auth.requireToken(), this.currentPage, this.pageSize, this.filter, this.sortField, this.sortDirection).pipe(
       finalize(() => {
-        this.loading = false;
+        if (requestId === this.tableRequestId) {
+          this.loading = false;
+        }
       })
     ).subscribe({
       next: (data) => {
+        if (requestId !== this.tableRequestId) {
+          return;
+        }
         this.payload = data;
         this.syncTableState(data);
       },
       error: (err: Error) => {
-        this.error = err.message || 'Impossibile caricare gli utenti.';
+        if (requestId === this.tableRequestId) {
+          this.pageError = err.message || 'Impossibile caricare gli utenti.';
+        }
       }
     });
   }
@@ -221,5 +237,14 @@ export class UsersComponent implements OnInit {
     this.pageSize = payload.pageSize;
     this.sortField = payload.sortField;
     this.sortDirection = payload.sortDirection;
+  }
+
+  private focusFirstInvalidControl(): void {
+    setTimeout(() => {
+      const control = this.document.querySelector<HTMLElement>(
+        '.users-editor-form input.ng-invalid, .users-editor-form select.ng-invalid'
+      );
+      control?.focus();
+    });
   }
 }

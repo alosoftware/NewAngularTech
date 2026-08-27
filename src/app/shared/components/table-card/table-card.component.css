@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.standard-table-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.standard-table-region {
+  position: relative;
+  min-height: 120px;
+  overflow: hidden;
+}

@@ -1,76 +1,104 @@
-<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+<div class="profile-alert error" role="alert" *ngIf="pageError">{{ pageError }}</div>
 
-<div class="users-page">
-  <div class="admin-heading users-heading">
-    <div>
-      <h1>Organizzazioni</h1>
-      <p>Consulta e gestisci le organizzazioni abilitate nel portale.</p>
-    </div>
-    <button class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi organizzazione</button>
-  </div>
+<div class="users-page organizations-standard-page">
+  <app-page-header
+    eyebrow="Amministrazione"
+    title="Organizzazioni"
+    description="Consulta, cerca e gestisci le organizzazioni abilitate nel portale.">
+    <button pageHeaderAction class="admin-new organizations-add-button" type="button" (click)="openNew()">Aggiungi organizzazione</button>
+  </app-page-header>
 
-  <section class="users-table-card">
-    <div class="users-table-toolbar">
-      <label class="users-search">
-        <input [(ngModel)]="filter" placeholder="Cerca denominazione, partita IVA o email...">
-      </label>
+  <app-table-card [loading]="loading" loadingLabel="Aggiornamento tabella organizzazioni in corso">
+    <div tableToolbar class="users-table-toolbar">
+      <div class="users-search organizations-search-box">
+        <input [ngModel]="filter" (ngModelChange)="onFilterChange($event)" type="search" placeholder="Cerca denominazione, partita IVA, email o stato...">
+        <button class="organizations-search-help-button" type="button" title="Guida alla ricerca organizzazioni" aria-label="Apri la guida alla ricerca organizzazioni" aria-haspopup="dialog" (click)="searchHelpOpen = true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg>
+        </button>
+      </div>
       <div class="users-toolbar-actions">
-        <span class="users-counter"><strong>{{ rows.length }}</strong> organizzazioni</span>
+        <span class="users-counter"><strong>{{ payload.totalRecords }}</strong> organizzazioni</span>
       </div>
     </div>
 
-    <div class="management-table simple-table" *ngIf="!loading; else organizationsLoading">
+    <div tableContent class="management-table simple-table">
       <table>
         <thead>
           <tr>
-            <th>Denominazione</th>
-            <th>Partita IVA</th>
-            <th>Email</th>
-            <th>Stato</th>
-            <th></th>
+            <th [attr.aria-sort]="ariaSort('name')"><span class="organizations-sortable-heading">Denominazione <app-table-sort-button column="name" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th [attr.aria-sort]="ariaSort('vatNumber')"><span class="organizations-sortable-heading">Partita IVA <app-table-sort-button column="vatNumber" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th [attr.aria-sort]="ariaSort('email')"><span class="organizations-sortable-heading">Email <app-table-sort-button column="email" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th [attr.aria-sort]="ariaSort('status')"><span class="organizations-sortable-heading">Stato <app-table-sort-button column="status" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th aria-label="Azioni"></th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of filteredRows()">
-            <td>{{ row.name }}</td>
+          <tr *ngFor="let row of payload.items">
+            <td><strong>{{ row.name }}</strong></td>
             <td>{{ row.vatNumber || '—' }}</td>
             <td>{{ row.email || '—' }}</td>
-            <td>{{ row.isActive ? 'Attiva' : 'Disattiva' }}</td>
+            <td><span class="organizations-status" [class.inactive]="!row.isActive">{{ row.isActive ? 'Attiva' : 'Disattiva' }}</span></td>
             <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
           </tr>
+          <tr *ngIf="!payload.items.length"><td colspan="5" class="organizations-empty">Nessuna organizzazione corrisponde al filtro inserito.</td></tr>
         </tbody>
       </table>
     </div>
-  </section>
+
+    <app-standard-table-paginator
+      tableFooter
+      [page]="payload.page"
+      [pageSize]="payload.pageSize"
+      [totalPages]="payload.totalPages"
+      [totalRecords]="payload.totalRecords"
+      [loading]="loading"
+      ariaLabel="Navigazione pagine tabella organizzazioni"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)" />
+  </app-table-card>
 </div>
 
-<ng-template #organizationsLoading>
-  <div class="simple-loading">Caricamento organizzazioni...</div>
-</ng-template>
-
-<div class="app-modal-backdrop user-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="dialog" aria-modal="true">
-    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <span class="modal-eyebrow">Anagrafica CRM</span>
-          <h2 class="modal-title">{{ form.value.id ? 'Modifica organizzazione' : 'Nuova organizzazione' }}</h2>
-          <p>Inserisci i dati identificativi dell’organizzazione.</p>
-        </div>
-        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+<app-form-modal [open]="searchHelpOpen" size="md" labelledBy="organizationsSearchHelpTitle" (close)="closeSearchHelp()">
+  <div class="modal-content organizations-search-help-content">
+    <div class="modal-header">
+      <div class="organizations-help-heading">
+        <span class="organizations-help-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg></span>
+        <div><span class="modal-eyebrow">Ricerca server-side</span><h2 class="modal-title" id="organizationsSearchHelpTitle">Come cercare le organizzazioni</h2><p>Digita una o più parole: il filtro viene applicato automaticamente dopo 300 ms.</p></div>
       </div>
-      <div class="modal-body">
-        <div class="profile-form-grid">
-          <div class="profile-field wide"><label>Denominazione</label><input formControlName="name"></div>
-          <div class="profile-field"><label>Partita IVA</label><input formControlName="vatNumber"></div>
-          <div class="profile-field"><label>Email</label><input formControlName="email" type="email"></div>
-        </div>
-        <label class="admin-switch user-active-switch"><input formControlName="isActive" type="checkbox"><span></span> Organizzazione attiva</label>
-      </div>
-      <div class="modal-footer">
-        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
-        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva organizzazione' }}</button>
-      </div>
-    </form>
+      <button class="btn-close" type="button" aria-label="Chiudi la guida" (click)="closeSearchHelp()"></button>
+    </div>
+    <div class="modal-body organizations-help-body">
+      <section class="organizations-help-card">
+        <div class="organizations-help-card-title"><span>A</span><div><h3>Testo libero</h3><p>La ricerca non distingue maiuscole e minuscole.</p></div></div>
+        <div class="organizations-help-examples"><code>newtech</code><code>01234567890</code><code>amministrazione</code><code>attiva</code></div>
+      </section>
+      <section class="organizations-help-card">
+        <div class="organizations-help-card-title"><span>✓</span><div><h3>Campi inclusi</h3><p>Denominazione, partita IVA, email e stato dell’organizzazione.</p></div></div>
+      </section>
+      <aside class="organizations-help-notice">La tabella non espone colonne numeriche o date: la ricerca applica il solo filtro testuale previsto dallo standard.</aside>
+    </div>
+    <div class="modal-footer"><button class="profile-submit organizations-help-close-button" type="button" (click)="closeSearchHelp()">Ho capito</button></div>
   </div>
-</div>
+</app-form-modal>
+
+<app-form-modal [open]="modalOpen" [closeDisabled]="saving" size="lg" labelledBy="organizationEditorTitle" (close)="closeEditor()">
+  <form class="modal-content organizations-editor-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-header">
+      <div><span class="modal-eyebrow">Anagrafica CRM</span><h2 class="modal-title" id="organizationEditorTitle">{{ form.value.id ? 'Modifica organizzazione' : 'Nuova organizzazione' }}</h2><p>Inserisci i dati identificativi e lo stato dell’organizzazione.</p></div>
+      <button class="btn-close" type="button" aria-label="Chiudi il form organizzazione" [disabled]="saving" (click)="closeEditor()"></button>
+    </div>
+    <app-form-error-summary [error]="formError" />
+    <div class="modal-body">
+      <section class="organizations-form-section">
+        <div class="organizations-section-heading"><h3>Dati identificativi</h3><p>Informazioni anagrafiche e recapito principale.</p></div>
+        <div class="profile-form-grid organizations-form-grid">
+          <mat-form-field class="profile-field wide portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Denominazione</mat-label><input matInput formControlName="name" autocomplete="organization"></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Partita IVA</mat-label><input matInput formControlName="vatNumber" autocomplete="off"></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Email</mat-label><input matInput formControlName="email" type="email" autocomplete="email"></mat-form-field>
+        </div>
+        <div class="organizations-toggle-row"><app-standard-toggle formControlName="isActive">Organizzazione attiva</app-standard-toggle></div>
+      </section>
+    </div>
+    <div class="modal-footer"><button class="modal-cancel-button" type="button" [disabled]="saving" (click)="closeEditor()">Annulla</button><button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva organizzazione' }}</button></div>
+  </form>
+</app-form-modal>

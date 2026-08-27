@@ -1,0 +1,8 @@
+<section class="users-table-card standard-table-card">
+  <ng-content select="[tableToolbar]" />
+  <div class="standard-table-region" [attr.aria-busy]="loading">
+    <ng-content select="[tableContent]" />
+    <app-table-loading-overlay [loading]="loading" [label]="loadingLabel" />
+  </div>
+  <ng-content select="[tableFooter]" />
+</section>

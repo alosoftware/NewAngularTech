@@ -1,16 +1,15 @@
-<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+<div class="profile-alert error" role="alert" *ngIf="pageError">{{ pageError }}</div>
 
 <div class="users-page users-standard-page">
-  <div class="admin-heading users-heading">
-    <div>
-      <h1>Gestione utenti</h1>
-      <p>Consulta, cerca e amministra gli account che possono accedere a NewTech.</p>
-    </div>
-    <button class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi utente</button>
-  </div>
+  <app-page-header
+    eyebrow="Amministrazione"
+    title="Gestione utenti"
+    description="Consulta, cerca e amministra gli account che possono accedere a NewTech.">
+    <button pageHeaderAction class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi utente</button>
+  </app-page-header>
 
-  <section class="users-table-card">
-    <div class="users-table-toolbar">
+  <app-table-card [loading]="loading" loadingLabel="Aggiornamento tabella utenti in corso">
+    <div tableToolbar class="users-table-toolbar">
       <div class="users-search users-search-box">
         <input [ngModel]="filter" (ngModelChange)="onFilterChange($event)" type="search" placeholder="Cerca nome, email, telefono, ruolo o profilo...">
         <button class="users-search-help-button" type="button" title="Guida alla ricerca utenti" aria-label="Apri la guida alla ricerca utenti" aria-haspopup="dialog" (click)="searchHelpOpen = true">
@@ -22,7 +21,7 @@
       </div>
     </div>
 
-    <div class="management-table simple-table" *ngIf="!loading; else usersLoading">
+    <div tableContent class="management-table simple-table">
       <table>
         <thead>
           <tr>
@@ -50,46 +49,41 @@
       </table>
     </div>
 
-    <footer class="standard-paginator" *ngIf="!loading">
-      <div class="standard-paginator-summary">Visualizzati <strong>{{ displayedRangeStart() }}-{{ displayedRangeEnd() }}</strong> di <strong>{{ payload.totalRecords }}</strong> record</div>
-      <nav class="standard-paginator-navigation" aria-label="Navigazione pagine tabella utenti">
-        <button class="standard-page-button" type="button" title="Prima pagina" aria-label="Vai alla prima pagina" [disabled]="currentPage <= 1 || loading" (click)="goToPage(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-6 6 6 6"/></svg></button>
-        <button class="standard-page-button" type="button" title="Pagina precedente" aria-label="Vai alla pagina precedente" [disabled]="currentPage <= 1 || loading" (click)="goToPage(currentPage - 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <span class="standard-page-indicator">Pagina <strong>{{ payload.page }}</strong> di <strong>{{ payload.totalPages }}</strong></span>
-        <button class="standard-page-button" type="button" title="Pagina successiva" aria-label="Vai alla pagina successiva" [disabled]="currentPage >= payload.totalPages || loading" (click)="goToPage(currentPage + 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button class="standard-page-button" type="button" title="Ultima pagina" aria-label="Vai all'ultima pagina" [disabled]="currentPage >= payload.totalPages || loading" (click)="goToPage(payload.totalPages)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l6 6-6 6"/></svg></button>
-      </nav>
-      <label class="standard-page-size"><span>Record per pagina</span><select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)"><option *ngFor="let option of pageSizeOptions" [ngValue]="option">{{ option }}</option></select></label>
-    </footer>
-  </section>
+    <app-standard-table-paginator
+      tableFooter
+      [page]="payload.page"
+      [pageSize]="payload.pageSize"
+      [totalPages]="payload.totalPages"
+      [totalRecords]="payload.totalRecords"
+      [loading]="loading"
+      ariaLabel="Navigazione pagine tabella utenti"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)" />
+  </app-table-card>
 </div>
 
-<ng-template #usersLoading><div class="simple-loading">Caricamento utenti...</div></ng-template>
-
-<div class="app-modal-backdrop user-editor-modal users-search-help-modal" *ngIf="searchHelpOpen" (click)="searchHelpOpen = false">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="dialog" aria-modal="true" aria-labelledby="usersSearchHelpTitle">
-    <div class="modal-content" (click)="$event.stopPropagation()">
+<app-form-modal [open]="searchHelpOpen" size="md" labelledBy="usersSearchHelpTitle" (close)="closeSearchHelp()">
+    <div class="modal-content users-search-help-content">
       <div class="modal-header">
         <div class="users-help-heading"><span class="users-help-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg></span><div><span class="modal-eyebrow">Ricerca server-side</span><h2 class="modal-title" id="usersSearchHelpTitle">Come cercare gli utenti</h2><p>Digita una o più parole: il filtro viene applicato automaticamente dopo 300 ms.</p></div></div>
-        <button class="btn-close" type="button" aria-label="Chiudi la guida" (click)="searchHelpOpen = false"></button>
+        <button class="btn-close" type="button" aria-label="Chiudi la guida" (click)="closeSearchHelp()"></button>
       </div>
       <div class="modal-body users-help-body">
         <section class="users-help-card"><div class="users-help-card-title"><span>A</span><div><h3>Testo libero</h3><p>La ricerca non distingue maiuscole e minuscole.</p></div></div><div class="users-help-examples"><code>mario</code><code>amministratore</code><code>authenticator</code><code>attivo</code></div></section>
         <section class="users-help-card"><div class="users-help-card-title"><span>✓</span><div><h3>Campi inclusi</h3><p>Nome, cognome, email, telefono, ruolo, profilo, modalità di accesso e stato.</p></div></div></section>
         <aside class="users-help-notice">Questa tabella non mostra colonne numeriche o date; le sintassi specializzate previste dallo standard non vengono quindi applicate alla Gestione utenti.</aside>
       </div>
-      <div class="modal-footer"><button class="profile-submit users-help-close-button" type="button" (click)="searchHelpOpen = false">Ho capito</button></div>
+      <div class="modal-footer"><button class="profile-submit users-help-close-button" type="button" (click)="closeSearchHelp()">Ho capito</button></div>
     </div>
-  </div>
-</div>
+</app-form-modal>
 
-<div class="app-modal-backdrop user-editor-modal users-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="dialog" aria-modal="true" aria-labelledby="userEditorTitle">
-    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+<app-form-modal [open]="modalOpen" [closeDisabled]="saving" size="lg" labelledBy="userEditorTitle" (close)="closeEditor()">
+    <form class="modal-content users-editor-form" [formGroup]="form" (ngSubmit)="save()">
       <div class="modal-header">
         <div><span class="modal-eyebrow">Account NewTech</span><h2 class="modal-title" id="userEditorTitle">{{ form.value.id ? 'Modifica utente' : 'Nuovo utente' }}</h2><p>Inserisci i dati dell’account e assegna le autorizzazioni di accesso.</p></div>
-        <button class="btn-close" type="button" aria-label="Chiudi il form utente" (click)="modalOpen = false"></button>
+        <button class="btn-close" type="button" aria-label="Chiudi il form utente" [disabled]="saving" (click)="closeEditor()"></button>
       </div>
+      <app-form-error-summary [error]="formError" />
       <div class="modal-body">
         <section class="users-form-section">
           <div class="users-section-heading"><h3>Dati account</h3><p>Informazioni anagrafiche e recapiti dell’utente.</p></div>
@@ -108,10 +102,9 @@
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Ruolo</mat-label><select matNativeControl formControlName="roleId"><option *ngFor="let role of payload.roles" [value]="role.id">{{ role.name }}</option></select></mat-form-field>
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Profilo</mat-label><select matNativeControl formControlName="profileId"><option value="">Nessun profilo</option><option *ngFor="let profile of payload.profiles" [value]="profile.id">{{ profile.name }}</option></select></mat-form-field>
           </div>
-          <div class="users-toggle-row"><mat-checkbox class="users-inline-check material-check" color="primary" formControlName="isActive">Utente attivo</mat-checkbox></div>
+          <div class="users-toggle-row"><app-standard-toggle formControlName="isActive">Utente attivo</app-standard-toggle></div>
         </section>
       </div>
-      <div class="modal-footer"><button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button><button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva utente' }}</button></div>
+      <div class="modal-footer"><button class="modal-cancel-button" type="button" [disabled]="saving" (click)="closeEditor()">Annulla</button><button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva utente' }}</button></div>
     </form>
-  </div>
-</div>
+</app-form-modal>

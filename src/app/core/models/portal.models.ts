@@ -112,6 +112,16 @@ export interface Organization {
   createdAt?: string;
 }
 
+export interface OrganizationsPayload {
+  items: Organization[];
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  totalRecords: number;
+  sortField: string;
+  sortDirection: '' | 'asc' | 'desc';
+}
+
 export interface TestUiOption {
   code: string;
   label: string;
@@ -268,6 +278,12 @@ export interface ProfileMenuNode {
 export interface ProfilesPayload {
   profiles: Profile[];
   menus: ProfileMenuNode[];
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  totalRecords: number;
+  sortField: string;
+  sortDirection: '' | 'asc' | 'desc';
 }
 
 export interface MenuAdminItem {

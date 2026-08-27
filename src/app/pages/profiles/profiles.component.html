@@ -1,94 +1,124 @@
-<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+<div class="profile-alert error" role="alert" *ngIf="pageError">{{ pageError }}</div>
 
-<div class="users-page">
-  <div class="admin-heading users-heading">
-    <div>
-      <h1>Gestione profili</h1>
-      <p>Crea profili personalizzati e assegna le funzioni disponibili nel portale.</p>
-    </div>
-    <button class="admin-new users-add-button" type="button" (click)="openNew()">Aggiungi profilo</button>
-  </div>
+<div class="users-page profiles-standard-page">
+  <app-page-header
+    eyebrow="Amministrazione"
+    title="Gestione profili"
+    description="Crea profili personalizzati e assegna le funzioni disponibili nel portale.">
+    <button pageHeaderAction class="admin-new profiles-add-button" type="button" (click)="openNew()">Aggiungi profilo</button>
+  </app-page-header>
 
-  <section class="users-table-card">
-    <div class="users-table-toolbar">
-      <label class="users-search">
-        <input [(ngModel)]="filter" type="search" placeholder="Cerca codice, nome o descrizione...">
-      </label>
+  <app-table-card [loading]="loading" loadingLabel="Aggiornamento tabella profili in corso">
+    <div tableToolbar class="users-table-toolbar">
+      <div class="users-search profiles-search-box">
+        <input [ngModel]="filter" (ngModelChange)="onFilterChange($event)" type="search" placeholder="Cerca codice, nome, descrizione, menu o utenti...">
+        <button class="profiles-search-help-button" type="button" title="Guida alla ricerca profili" aria-label="Apri la guida alla ricerca profili" aria-haspopup="dialog" (click)="searchHelpOpen = true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg>
+        </button>
+      </div>
       <div class="users-toolbar-actions">
-        <span class="users-counter"><strong>{{ payload.profiles.length }}</strong> profili</span>
+        <span class="users-counter"><strong>{{ payload.totalRecords }}</strong> profili</span>
       </div>
     </div>
 
-    <div class="management-table simple-table" *ngIf="!loading; else profilesLoading">
+    <div tableContent class="management-table simple-table">
       <table>
         <thead>
           <tr>
-            <th>Profilo</th>
-            <th>Descrizione</th>
-            <th>Menu</th>
-            <th>Utenti</th>
-            <th>Stato</th>
-            <th></th>
+            <th [attr.aria-sort]="ariaSort('profile')"><span class="profiles-sortable-heading">Profilo <app-table-sort-button column="profile" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th [attr.aria-sort]="ariaSort('description')"><span class="profiles-sortable-heading">Descrizione <app-table-sort-button column="description" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th [attr.aria-sort]="ariaSort('menuCount')"><span class="profiles-sortable-heading">Menu <app-table-sort-button column="menuCount" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th [attr.aria-sort]="ariaSort('userCount')"><span class="profiles-sortable-heading">Utenti <app-table-sort-button column="userCount" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th [attr.aria-sort]="ariaSort('status')"><span class="profiles-sortable-heading">Stato <app-table-sort-button column="status" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
+            <th aria-label="Azioni"></th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of filteredProfiles()">
+          <tr *ngFor="let row of payload.profiles">
             <td>
               <div class="user-cell">
-                <span class="user-cell-avatar">P</span>
-                <span class="user-cell-copy">
-                  <strong>{{ row.name }}</strong>
-                  <small>{{ row.code || 'PROFILO' }}</small>
-                </span>
+                <span class="user-cell-avatar" aria-hidden="true">P</span>
+                <span class="user-cell-copy"><strong>{{ row.name }}</strong><small>{{ row.code || 'PROFILO' }}</small></span>
               </div>
             </td>
-            <td>{{ row.description || '—' }}</td>
+            <td class="profiles-description">{{ row.description || '—' }}</td>
             <td>{{ row.menuCount || 0 }}</td>
             <td>{{ row.userCount || 0 }}</td>
-            <td><span class="user-status" [class.active]="row.isActive">{{ row.isActive ? 'Attivo' : 'Disattivato' }}</span></td>
+            <td><span class="profiles-status" [class.inactive]="!row.isActive">{{ row.isActive ? 'Attivo' : 'Disattivato' }}</span></td>
             <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
           </tr>
+          <tr *ngIf="!payload.profiles.length"><td colspan="6" class="profiles-empty">Nessun profilo corrisponde al filtro inserito.</td></tr>
         </tbody>
       </table>
     </div>
-  </section>
+
+    <app-standard-table-paginator
+      tableFooter
+      [page]="payload.page"
+      [pageSize]="payload.pageSize"
+      [totalPages]="payload.totalPages"
+      [totalRecords]="payload.totalRecords"
+      [loading]="loading"
+      ariaLabel="Navigazione pagine tabella profili"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)" />
+  </app-table-card>
 </div>
 
-<ng-template #profilesLoading>
-  <div class="simple-loading">Caricamento profili...</div>
-</ng-template>
-
-<div class="app-modal-backdrop user-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="dialog" aria-modal="true">
-    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <span class="modal-eyebrow">Autorizzazioni NewTech</span>
-          <h2 class="modal-title">{{ form.value.id ? 'Modifica profilo' : 'Nuovo profilo' }}</h2>
-          <p>Definisci il profilo e scegli i menu disponibili.</p>
-        </div>
-        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+<app-form-modal [open]="searchHelpOpen" size="md" labelledBy="profilesSearchHelpTitle" (close)="closeSearchHelp()">
+  <div class="modal-content profiles-search-help-content">
+    <div class="modal-header">
+      <div class="profiles-help-heading">
+        <span class="profiles-help-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg></span>
+        <div><span class="modal-eyebrow">Ricerca server-side</span><h2 class="modal-title" id="profilesSearchHelpTitle">Come cercare i profili</h2><p>Il filtro viene applicato automaticamente dopo 300 ms.</p></div>
       </div>
-      <div class="modal-body">
-        <div class="profile-form-grid">
-          <div class="profile-field"><label>Codice</label><input formControlName="code" placeholder="FULL_ADMIN"></div>
-          <div class="profile-field"><label>Nome profilo</label><input formControlName="name" placeholder="Amministrazione completa"></div>
-          <div class="profile-field wide"><label>Descrizione</label><input formControlName="description" placeholder="Accesso completo al sistema"></div>
-        </div>
+      <button class="btn-close" type="button" aria-label="Chiudi la guida" (click)="closeSearchHelp()"></button>
+    </div>
+    <div class="modal-body profiles-help-body">
+      <section class="profiles-help-card">
+        <div class="profiles-help-card-title"><span>A</span><div><h3>Testo libero</h3><p>Cerca senza distinzione tra maiuscole e minuscole in codice, nome, descrizione e stato.</p></div></div>
+        <div class="profiles-help-examples"><code>admin</code><code>completo</code><code>attivo</code></div>
+      </section>
+      <section class="profiles-help-card">
+        <div class="profiles-help-card-title"><span>#</span><div><h3>Menu e utenti</h3><p>Un numero cerca nei due conteggi visibili. Gli operatori confrontano entrambi i valori.</p></div></div>
+        <div class="profiles-help-examples"><code>2</code><code>&gt;2</code><code>&lt;=5</code><code>=0</code></div>
+      </section>
+      <aside class="profiles-help-notice">La tabella non mostra date: le sintassi data previste dallo standard non vengono applicate a questa gestione.</aside>
+    </div>
+    <div class="modal-footer"><button class="profile-submit profiles-help-close-button" type="button" (click)="closeSearchHelp()">Ho capito</button></div>
+  </div>
+</app-form-modal>
 
-        <div class="tree-panel permissions-tree user-permissions-panel">
-          <div class="tree-title">
-            <strong>Menu abilitati</strong>
-            <small>Seleziona le funzioni assegnate al profilo</small>
-          </div>
-          <div class="tree-empty" *ngIf="!menuTree().length">Nessun menu disponibile.</div>
+<app-form-modal [open]="modalOpen" [closeDisabled]="saving" size="lg" labelledBy="profileEditorTitle" (close)="closeEditor()">
+  <form class="modal-content profiles-editor-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-header">
+      <div><span class="modal-eyebrow">Autorizzazioni NewTech</span><h2 class="modal-title" id="profileEditorTitle">{{ form.value.id ? 'Modifica profilo' : 'Nuovo profilo' }}</h2><p>Definisci il profilo e scegli i menu disponibili.</p></div>
+      <button class="btn-close" type="button" aria-label="Chiudi il form profilo" [disabled]="saving" (click)="closeEditor()"></button>
+    </div>
+    <app-form-error-summary [error]="formError" />
+    <div class="modal-body">
+      <section class="profiles-form-section">
+        <div class="profiles-section-heading"><h3>Dati del profilo</h3><p>Codice applicativo, nome leggibile e stato.</p></div>
+        <div class="profile-form-grid profiles-form-grid">
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Codice</mat-label><input matInput formControlName="code" maxlength="60" autocomplete="off" placeholder="FULL_ADMIN"></mat-form-field>
+          <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Nome profilo</mat-label><input matInput formControlName="name" autocomplete="off" placeholder="Amministrazione completa"></mat-form-field>
+          <mat-form-field class="profile-field wide portal-material-field profiles-description-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Descrizione</mat-label><textarea matInput formControlName="description" rows="3" placeholder="Accesso completo al sistema"></textarea></mat-form-field>
+        </div>
+        <div class="profiles-toggle-row"><app-standard-toggle formControlName="isActive">Profilo attivo</app-standard-toggle></div>
+      </section>
+
+      <section class="profiles-form-section profiles-permissions-section">
+        <div class="profiles-section-heading"><h3>Menu abilitati</h3><p>Attivando un nodo vengono attivati anche i suoi discendenti.</p></div>
+        <div class="permissions-tree" role="group" aria-label="Menu assegnati al profilo">
+          <div class="profiles-tree-empty" *ngIf="!menuTree().length">Nessun menu disponibile.</div>
           <ng-template #menuTreeNodes let-nodes>
-            <div class="tree-children" *ngIf="nodes.length">
-              <div class="tree-node" *ngFor="let node of nodes">
-                <label class="tree-check">
-                  <input type="checkbox" [checked]="isMenuSelected(node.id)" (change)="toggleMenu(node, $any($event.target).checked)">
-                  <span>{{ node.label }}<small>{{ node.code }}</small></span>
-                </label>
+            <div class="profiles-tree-children" *ngIf="nodes.length">
+              <div class="profiles-tree-node" *ngFor="let node of nodes">
+                <div class="profiles-permission-row">
+                  <app-standard-toggle [checked]="isMenuSelected(node.id)" (checkedChange)="toggleMenu(node, $event)">
+                    <span class="profiles-permission-copy"><strong>{{ node.label }}</strong><small>{{ node.code }}</small></span>
+                  </app-standard-toggle>
+                </div>
                 <ng-container *ngIf="node.children.length">
                   <ng-container *ngTemplateOutlet="menuTreeNodes; context: { $implicit: node.children }"></ng-container>
                 </ng-container>
@@ -97,13 +127,8 @@
           </ng-template>
           <ng-container *ngTemplateOutlet="menuTreeNodes; context: { $implicit: menuTree() }"></ng-container>
         </div>
-
-        <label class="admin-switch user-active-switch"><input formControlName="isActive" type="checkbox"><span></span> Profilo attivo</label>
-      </div>
-      <div class="modal-footer">
-        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
-        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva profilo' }}</button>
-      </div>
-    </form>
-  </div>
-</div>
+      </section>
+    </div>
+    <div class="modal-footer"><button class="modal-cancel-button" type="button" [disabled]="saving" (click)="closeEditor()">Annulla</button><button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva profilo' }}</button></div>
+  </form>
+</app-form-modal>

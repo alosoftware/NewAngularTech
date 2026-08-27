@@ -1,23 +1,381 @@
+:host {
+  display: block;
+}
+
+.organizations-standard-page {
+  gap: 12px;
+}
+
+.simple-table {
+  overflow-x: auto;
+}
+
 .simple-table table {
   width: 100%;
+  min-width: 760px;
   border-collapse: collapse;
 }
 
-.simple-table th,
-.simple-table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid #e9eef6;
+.simple-table th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
+  vertical-align: middle;
 }
 
-.table-link:not(.table-edit-button) {
-  border: 0;
-  background: transparent;
-  color: #3157dc;
+.simple-table td {
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.simple-table thead th {
+  color: #fff;
+  background: color-mix(in srgb, var(--primary), #102131 42%);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.simple-table tbody tr:nth-child(even) {
+  background: var(--surface-2);
+}
+
+.simple-table tbody tr:hover {
+  background: var(--primary-soft);
+}
+
+.simple-table td strong {
+  display: block;
+  color: var(--text);
+}
+
+.organizations-sortable-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .simple-table thead .table-sort-button {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+:host ::ng-deep .simple-table thead .table-sort-button:hover,
+:host ::ng-deep .simple-table thead .table-sort-button.active {
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.organizations-search-box input {
+  min-width: 0;
+}
+
+.organizations-search-help-button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 70%);
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--primary-soft);
+  cursor: pointer;
+}
+
+.organizations-search-help-button svg,
+.organizations-help-heading-icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.organizations-search-help-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.organizations-search-help-button:hover {
+  color: #fff;
+  background: var(--primary);
+}
+
+.organizations-search-help-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary), transparent 74%);
+  outline-offset: 2px;
+}
+
+.organizations-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #16845b;
+  background: #ecf8f2;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
-.simple-loading {
-  padding: 28px;
-  color: #60728b;
+.organizations-status.inactive {
+  color: #c2543f;
+  background: #fff3f0;
+}
+
+.organizations-empty {
+  text-align: center !important;
+  color: var(--muted);
+}
+
+.organizations-search-help-content,
+.organizations-editor-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+}
+
+.organizations-search-help-content .modal-header {
+  background: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--primary), transparent 84%), transparent 40%), var(--surface-2);
+}
+
+.organizations-help-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.organizations-help-heading-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--primary);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary), transparent 72%);
+}
+
+.organizations-help-heading-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.organizations-help-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.organizations-help-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface-2);
+}
+
+.organizations-help-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.organizations-help-card-title > span {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 850;
+}
+
+.organizations-help-card h3,
+.organizations-help-card p {
+  margin: 0;
+}
+
+.organizations-help-card h3 {
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.organizations-help-card p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.organizations-help-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.organizations-help-examples code {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--primary);
+  background: var(--surface);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.organizations-help-notice {
+  grid-column: 1 / -1;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, #d99a18, transparent 58%);
+  border-radius: 13px;
+  color: color-mix(in srgb, #9a6700, var(--text) 25%);
+  background: color-mix(in srgb, #f5b942, transparent 89%);
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.organizations-help-close-button {
+  min-width: 112px;
+}
+
+.organizations-editor-form .modal-header,
+.organizations-editor-form .modal-footer {
+  flex: 0 0 auto;
+}
+
+.organizations-editor-form .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --mdc-outlined-text-field-container-shape: var(--control-radius, 6px);
+  --mdc-outlined-text-field-outline-color: var(--border);
+  --mdc-outlined-text-field-hover-outline-color: color-mix(in srgb, var(--primary), var(--border) 48%);
+  --mdc-outlined-text-field-focus-outline-color: var(--primary);
+  --mdc-outlined-text-field-label-text-color: var(--text);
+  --mdc-outlined-text-field-hover-label-text-color: var(--text);
+  --mdc-outlined-text-field-focus-label-text-color: var(--primary);
+  --mdc-outlined-text-field-label-text-weight: 700;
+  --mdc-outlined-text-field-input-text-color: var(--text);
+  --mdc-outlined-text-field-caret-color: var(--primary);
+  --mat-form-field-container-height: 34px;
+  --mat-form-field-container-text-size: 0.95rem;
+  --mat-form-field-container-text-line-height: 1.05rem;
+  --mat-form-field-container-vertical-padding: 6px;
+}
+
+.organizations-form-section {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius, 10px);
+  background: var(--surface-2);
+}
+
+.organizations-section-heading {
+  margin-bottom: 16px;
+}
+
+.organizations-section-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.organizations-section-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.organizations-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 24px;
+}
+
+.profile-field {
+  min-width: 0;
+}
+
+.profile-field.wide {
+  grid-column: 1 / -1;
+}
+
+.portal-material-field {
+  width: 100%;
+}
+
+.organizations-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+:host ::ng-deep .organizations-editor-form .mat-mdc-form-field {
+  display: block;
+}
+
+:host ::ng-deep .organizations-editor-form .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+:host ::ng-deep .organizations-editor-form .mat-mdc-text-field-wrapper {
+  min-height: 34px;
+  background: var(--surface);
+}
+
+:host ::ng-deep .organizations-editor-form .mat-mdc-form-field-infix {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+:host ::ng-deep .organizations-editor-form .mat-mdc-form-field .mdc-floating-label {
+  color: var(--text);
+  font-family: var(--portal-font-family);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+:host ::ng-deep .organizations-editor-form .mat-mdc-input-element {
+  font-family: var(--portal-font-family);
+  line-height: 1.05rem;
+}
+
+@media (max-width: 640px) {
+  .organizations-help-body,
+  .organizations-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .organizations-help-notice,
+  .profile-field.wide {
+    grid-column: auto;
+  }
+
+  .organizations-help-heading-icon {
+    display: none;
+  }
+
+  .organizations-editor-form,
+  .organizations-search-help-content {
+    max-height: calc(100vh - 18px);
+  }
 }

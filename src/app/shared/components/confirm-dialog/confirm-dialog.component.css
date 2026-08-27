@@ -1,0 +1,37 @@
+:host {
+  display: contents;
+}
+
+.confirm-dialog-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+
+.confirm-dialog-content p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.confirm-dialog-action {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--primary);
+  border-radius: var(--control-radius, 6px);
+  color: #fff;
+  background: var(--primary);
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.confirm-dialog-action.danger {
+  border-color: #bf2f45;
+  background: #bf2f45;
+}
+
+.confirm-dialog-action:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
