@@ -1,0 +1,155 @@
+:host {
+  display: block;
+}
+
+.standard-paginator {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) auto minmax(190px, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.standard-paginator-summary strong,
+.standard-page-indicator strong {
+  color: var(--text);
+}
+
+.standard-paginator-navigation,
+.standard-page-numbers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.standard-page-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius, 6px);
+  color: var(--primary);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.standard-page-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.standard-page-button:not(:disabled):hover,
+.standard-page-button.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.standard-page-button.active {
+  color: #fff;
+  background: var(--primary);
+}
+
+.standard-page-button:focus-visible,
+.standard-page-size select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary), transparent 74%);
+  outline-offset: 2px;
+}
+
+.standard-page-button:disabled,
+.standard-page-size select:disabled {
+  color: color-mix(in srgb, var(--muted), transparent 52%);
+  background: color-mix(in srgb, var(--surface-2), transparent 12%);
+  cursor: not-allowed;
+}
+
+.standard-page-indicator {
+  margin-left: 3px;
+  white-space: nowrap;
+}
+
+.standard-page-size {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.standard-page-size select {
+  height: 34px;
+  min-width: 66px;
+  padding: 0 25px 0 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius, 6px);
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+@media (max-width: 980px) {
+  .standard-paginator {
+    grid-template-columns: 1fr auto;
+  }
+
+  .standard-paginator-navigation {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .standard-paginator-summary {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .standard-page-size {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 620px) {
+  .standard-paginator {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .standard-paginator-navigation {
+    flex-wrap: wrap;
+    order: 1;
+  }
+
+  .standard-paginator-summary {
+    order: 2;
+    text-align: center;
+  }
+
+  .standard-page-size {
+    align-self: center;
+    order: 3;
+  }
+
+  .standard-page-indicator {
+    flex-basis: 100%;
+    margin: 2px 0 0;
+    text-align: center;
+  }
+}

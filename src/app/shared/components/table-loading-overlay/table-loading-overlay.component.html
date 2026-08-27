@@ -1,0 +1,6 @@
+@if (loading) {
+  <div class="table-loading-overlay" role="status" aria-live="polite" [attr.aria-label]="label">
+    <span class="table-loading-spinner" aria-hidden="true"></span>
+    <span>{{ label }}</span>
+  </div>
+}

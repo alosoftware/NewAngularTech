@@ -1,0 +1,43 @@
+<footer class="standard-paginator">
+  <div class="standard-paginator-summary">
+    Visualizzati <strong>{{ rangeStart }}-{{ rangeEnd }}</strong> di <strong>{{ totalRecords }}</strong> record
+  </div>
+
+  <nav class="standard-paginator-navigation" [attr.aria-label]="ariaLabel">
+    <button class="standard-page-button icon-button" type="button" title="Prima pagina" aria-label="Vai alla prima pagina" [disabled]="page <= 1 || loading" (click)="goTo(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-6 6 6 6"/></svg>
+    </button>
+    <button class="standard-page-button icon-button" type="button" title="Pagina precedente" aria-label="Vai alla pagina precedente" [disabled]="page <= 1 || loading" (click)="goTo(page - 1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+
+    <div class="standard-page-numbers" aria-label="Pagine disponibili">
+      <button
+        *ngFor="let pageNumber of visiblePages"
+        class="standard-page-button number-button"
+        type="button"
+        [class.active]="pageNumber === page"
+        [attr.aria-current]="pageNumber === page ? 'page' : null"
+        [attr.aria-label]="'Vai alla pagina ' + pageNumber"
+        [disabled]="loading"
+        (click)="goTo(pageNumber)">
+        {{ pageNumber }}
+      </button>
+    </div>
+
+    <button class="standard-page-button icon-button" type="button" title="Pagina successiva" aria-label="Vai alla pagina successiva" [disabled]="page >= totalPages || loading" (click)="goTo(page + 1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button class="standard-page-button icon-button" type="button" title="Ultima pagina" aria-label="Vai all'ultima pagina" [disabled]="page >= totalPages || loading" (click)="goTo(totalPages)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l6 6-6 6"/></svg>
+    </button>
+    <span class="standard-page-indicator">Pagina <strong>{{ page }}</strong> di <strong>{{ totalPages }}</strong></span>
+  </nav>
+
+  <label class="standard-page-size">
+    <span>Record per pagina</span>
+    <select [ngModel]="pageSize" [disabled]="loading" (ngModelChange)="changePageSize($event)">
+      <option *ngFor="let option of pageSizeOptions" [ngValue]="option">{{ option }}</option>
+    </select>
+  </label>
+</footer>

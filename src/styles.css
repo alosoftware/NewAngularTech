@@ -12,6 +12,13 @@ html {
   --muted: #78829d;
   --border: #e5e8ef;
   --shadow: 0 18px 48px rgba(25, 36, 65, 0.08);
+  --readonly-background: #f7f8fa;
+  --readonly-text: #111827;
+  --readonly-label: #374151;
+  --control-radius: 6px;
+  --panel-radius: 10px;
+  --control-height: 34px;
+  --menu-item-height: 38px;
   --mat-sys-primary: var(--primary);
   --mat-sys-secondary: var(--accent);
   --mat-sys-surface: var(--surface);
@@ -52,6 +59,9 @@ html[data-theme='dark'] {
   --muted: #949db0;
   --border: #2b303b;
   --shadow: 0 22px 56px rgba(0, 0, 0, 0.24);
+  --readonly-background: #20242d;
+  --readonly-text: #eef1f7;
+  --readonly-label: #c5cad5;
 }
 
 html[data-template='ocean'] {
@@ -109,15 +119,19 @@ body {
 }
 
 body {
-  background: #f5f6f8;
-  color: #15244a;
+  background: var(--page);
+  color: var(--text);
   font-family: var(--portal-font-family);
   transition: background 0.18s ease, color 0.18s ease;
 }
 
 html[data-theme='dark'] body {
-  background: #111318;
-  color: #eef1f7;
+  background: var(--page);
+  color: var(--text);
+}
+
+body.portal-modal-open {
+  overflow: hidden;
 }
 
 * {
@@ -174,6 +188,17 @@ button {
   border: 1px solid color-mix(in srgb, var(--border), #9aa6b2 28%);
   border-radius: 16px;
   box-shadow: 0 18px 38px rgba(20, 31, 61, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .mat-mdc-autocomplete-panel {

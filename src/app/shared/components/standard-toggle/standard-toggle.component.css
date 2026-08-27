@@ -1,0 +1,71 @@
+:host {
+  display: inline-flex;
+}
+
+.standard-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.standard-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.standard-toggle-track {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  flex: 0 0 42px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted), var(--surface) 48%);
+}
+
+.standard-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(17 24 39 / 22%);
+}
+
+.standard-toggle.checked .standard-toggle-track {
+  background: var(--primary);
+}
+
+.standard-toggle.checked .standard-toggle-thumb {
+  left: 23px;
+}
+
+.standard-toggle input:focus-visible + .standard-toggle-track {
+  outline: 3px solid color-mix(in srgb, var(--primary), transparent 72%);
+  outline-offset: 2px;
+}
+
+.standard-toggle.disabled {
+  cursor: not-allowed;
+}
+
+.standard-toggle.disabled .standard-toggle-label {
+  color: var(--muted);
+}
+
+.standard-toggle.disabled.checked .standard-toggle-track {
+  background: color-mix(in srgb, var(--primary), var(--surface) 44%);
+}
+
+.standard-toggle.disabled.checked .standard-toggle-thumb {
+  background: color-mix(in srgb, var(--primary), #111827 32%);
+}

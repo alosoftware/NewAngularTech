@@ -1,13 +1,12 @@
-<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+<div class="profile-alert error" role="alert" *ngIf="pageError">{{ pageError }}</div>
 
 <div class="users-page test-ui-page">
-  <div class="admin-heading users-heading">
-    <div>
-      <h1>Test UI</h1>
-      <p>Schermata campione per definire gli standard grafici di tabelle e modali usando la tabella MySQL <strong>testui</strong>.</p>
-    </div>
-    <button class="admin-new users-add-button" type="button" (click)="openNew()">Nuovo record testui</button>
-  </div>
+  <app-page-header
+    eyebrow="UI Standards Lab"
+    title="Test UI"
+    description="Laboratorio di riferimento per tabelle, ricerca, paginazione, modali e controlli del portale.">
+    <button pageHeaderAction class="admin-new users-add-button" type="button" (click)="openNew()">Nuovo record</button>
+  </app-page-header>
 
   <section class="users-table-card">
     <div class="users-table-toolbar">
@@ -19,7 +18,7 @@
           title="Guida alla sintassi di ricerca"
           aria-label="Apri la guida alla sintassi di ricerca"
           aria-haspopup="dialog"
-          (click)="searchHelpOpen = true">
+          (click)="openSearchHelp()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 10.5v6M12 7.5h.01"/>
@@ -31,8 +30,9 @@
       </div>
     </div>
 
-    <div class="management-table simple-table" *ngIf="!loading; else testUiLoading">
-      <table>
+    <div class="test-ui-table-region" [attr.aria-busy]="loading">
+      <div class="management-table simple-table">
+        <table>
         <thead>
           <tr>
             <th [attr.aria-sort]="ariaSort('code')">
@@ -82,74 +82,26 @@
             <td colspan="8" class="test-ui-empty">Nessun record corrisponde al filtro inserito.</td>
           </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
+      <app-table-loading-overlay [loading]="loading" label="Aggiornamento tabella Test UI in corso" />
     </div>
 
-    <footer class="test-ui-paginator" *ngIf="!loading">
-      <div class="test-ui-paginator-summary">
-        Visualizzati <strong>{{ displayedRangeStart() }}-{{ displayedRangeEnd() }}</strong>
-        di <strong>{{ payload.totalRecords }}</strong> record
-      </div>
-
-      <nav class="test-ui-paginator-navigation" aria-label="Navigazione pagine tabella">
-        <button
-          class="test-ui-page-button"
-          type="button"
-          title="Prima pagina"
-          aria-label="Vai alla prima pagina"
-          [disabled]="currentPage <= 1 || loading"
-          (click)="goToPage(1)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-6 6 6 6"/></svg>
-        </button>
-        <button
-          class="test-ui-page-button"
-          type="button"
-          title="Pagina precedente"
-          aria-label="Vai alla pagina precedente"
-          [disabled]="currentPage <= 1 || loading"
-          (click)="goToPage(currentPage - 1)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-        </button>
-
-        <span class="test-ui-page-indicator">Pagina <strong>{{ payload.page }}</strong> di <strong>{{ payload.totalPages }}</strong></span>
-
-        <button
-          class="test-ui-page-button"
-          type="button"
-          title="Pagina successiva"
-          aria-label="Vai alla pagina successiva"
-          [disabled]="currentPage >= payload.totalPages || loading"
-          (click)="goToPage(currentPage + 1)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-        <button
-          class="test-ui-page-button"
-          type="button"
-          title="Ultima pagina"
-          aria-label="Vai all'ultima pagina"
-          [disabled]="currentPage >= payload.totalPages || loading"
-          (click)="goToPage(payload.totalPages)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l6 6-6 6"/></svg>
-        </button>
-      </nav>
-
-      <label class="test-ui-page-size">
-        <span>Record per pagina</span>
-        <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-          <option *ngFor="let option of pageSizeOptions" [ngValue]="option">{{ option }}</option>
-        </select>
-      </label>
-    </footer>
+    <app-standard-table-paginator
+      [page]="payload.page"
+      [pageSize]="payload.pageSize"
+      [totalPages]="payload.totalPages"
+      [totalRecords]="payload.totalRecords"
+      [loading]="loading"
+      ariaLabel="Navigazione pagine tabella Test UI"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)" />
   </section>
 </div>
 
-<ng-template #testUiLoading>
-  <div class="simple-loading">Caricamento tabella Test UI...</div>
-</ng-template>
-
-<div class="app-modal-backdrop user-editor-modal test-ui-search-help-modal" *ngIf="searchHelpOpen" (click)="searchHelpOpen = false">
+<div class="app-modal-backdrop user-editor-modal test-ui-search-help-modal" *ngIf="searchHelpOpen" (click)="closeSearchHelp()">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="dialog" aria-modal="true" aria-labelledby="testUiSearchHelpTitle">
-    <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-content" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div class="test-ui-help-heading">
           <span class="test-ui-help-heading-icon" aria-hidden="true">
@@ -161,7 +113,7 @@
             <p>Il contenuto inserito determina automaticamente il tipo di ricerca server-side.</p>
           </div>
         </div>
-        <button class="btn-close" type="button" aria-label="Chiudi la guida" (click)="searchHelpOpen = false"></button>
+        <button class="btn-close" type="button" aria-label="Chiudi la guida" (click)="closeSearchHelp()"></button>
       </div>
 
       <div class="modal-body test-ui-help-body">
@@ -219,22 +171,27 @@
       </div>
 
       <div class="modal-footer">
-        <button class="profile-submit test-ui-help-close-button" type="button" (click)="searchHelpOpen = false">Ho capito</button>
+        <button class="profile-submit test-ui-help-close-button" type="button" (click)="closeSearchHelp()">Ho capito</button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="app-modal-backdrop user-editor-modal test-ui-editor-modal" *ngIf="modalOpen" (click)="modalOpen = false">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" role="dialog" aria-modal="true">
-    <form class="modal-content" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+<div class="app-modal-backdrop user-editor-modal test-ui-editor-modal" *ngIf="modalOpen" (click)="closeEditor()">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" role="dialog" aria-modal="true" aria-labelledby="testUiEditorTitle">
+    <form class="modal-content" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div>
           <span class="modal-eyebrow">UI Standards Lab</span>
-          <h2 class="modal-title">{{ form.value.id ? 'Modifica record testui' : 'Nuovo record testui' }}</h2>
+          <h2 class="modal-title" id="testUiEditorTitle">{{ form.value.id ? 'Modifica record Test UI' : 'Nuovo record Test UI' }}</h2>
           <p>Questa modale raccoglie un esempio reale di quasi tutte le tipologie di campi utili nei moduli amministrativi.</p>
         </div>
-        <button class="btn-close" type="button" (click)="modalOpen = false"></button>
+        <button class="btn-close" type="button" aria-label="Chiudi il form Test UI" (click)="closeEditor()"></button>
+      </div>
+
+      <div class="test-ui-form-error" *ngIf="formError" role="alert" aria-live="assertive">
+        <strong>Impossibile completare il salvataggio.</strong>
+        <span>{{ formError }}</span>
       </div>
 
       <div class="modal-body">
@@ -246,7 +203,7 @@
           <div class="profile-form-grid test-ui-grid">
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
               <mat-label>UUID</mat-label>
-              <input matInput formControlName="uuid" placeholder="Generato automaticamente se vuoto">
+              <input matInput formControlName="uuid" placeholder="Generato automaticamente se vuoto" readonly>
             </mat-form-field>
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic">
               <mat-label>Codice</mat-label>
@@ -353,13 +310,13 @@
 
         <section class="test-ui-section">
           <div class="test-ui-section-heading">
-            <h3>Checkbox e set</h3>
-            <p>Qui definiamo lo standard dei check compatti da riutilizzare nelle altre modali.</p>
+            <h3>Toggle e selezioni multiple</h3>
+            <p>Gli stati booleani usano toggle; le checkbox restano riservate ai set di opzioni.</p>
           </div>
           <div class="test-ui-toggle-row">
-            <mat-checkbox class="test-ui-inline-check material-check" color="primary" formControlName="isActive">Record attivo</mat-checkbox>
-            <mat-checkbox class="test-ui-inline-check material-check" color="primary" formControlName="isFlagship">Punto vendita flagship</mat-checkbox>
-            <mat-checkbox class="test-ui-inline-check material-check" color="primary" formControlName="hasParking">Parcheggio disponibile</mat-checkbox>
+            <app-standard-toggle formControlName="isActive">Record attivo</app-standard-toggle>
+            <app-standard-toggle formControlName="isFlagship">Punto vendita flagship</app-standard-toggle>
+            <app-standard-toggle formControlName="hasParking">Parcheggio disponibile</app-standard-toggle>
           </div>
           <div class="test-ui-checklist">
             <mat-checkbox
@@ -481,8 +438,8 @@
       </div>
 
       <div class="modal-footer">
-        <button class="modal-cancel-button" type="button" (click)="modalOpen = false">Annulla</button>
-        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva record testui' }}</button>
+        <button class="modal-cancel-button" type="button" [disabled]="saving" (click)="closeEditor()">Annulla</button>
+        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva record Test UI' }}</button>
       </div>
     </form>
   </div>

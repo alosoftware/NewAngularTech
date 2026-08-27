@@ -1,0 +1,12 @@
+<label class="standard-toggle" [class.checked]="checked" [class.disabled]="disabled">
+  <input
+    type="checkbox"
+    [checked]="checked"
+    [disabled]="disabled"
+    (change)="update($any($event.target).checked)"
+    (blur)="onTouched()">
+  <span class="standard-toggle-track" aria-hidden="true">
+    <span class="standard-toggle-thumb"></span>
+  </span>
+  <span class="standard-toggle-label"><ng-content /></span>
+</label>

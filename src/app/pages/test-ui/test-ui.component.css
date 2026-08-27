@@ -2,23 +2,28 @@
   display: block;
 }
 
-:host ::ng-deep .cdk-overlay-container,
-:host ::ng-deep .cdk-overlay-connected-position-bounding-box,
-:host ::ng-deep .cdk-overlay-pane {
-  z-index: 2400 !important;
-}
-
 .simple-table table {
   width: 100%;
+  min-width: 980px;
   border-collapse: collapse;
 }
 
-.simple-table th,
-.simple-table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid #e9eef6;
+.simple-table {
+  overflow-x: auto;
+}
+
+.simple-table th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+.simple-table td {
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
 }
 
 .test-ui-sortable-heading {
@@ -44,7 +49,6 @@
   color: var(--primary);
   background: var(--primary-soft);
   cursor: pointer;
-  transition: color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
 }
 
 .test-ui-search-help-button svg,
@@ -66,8 +70,6 @@
 .test-ui-search-help-button:hover {
   color: #fff;
   background: var(--primary);
-  transform: translateY(-1px);
-  box-shadow: 0 5px 12px color-mix(in srgb, var(--primary), transparent 70%);
 }
 
 .test-ui-search-help-button:focus-visible {
@@ -274,24 +276,25 @@
   font-weight: 700;
 }
 
-.simple-loading {
-  padding: 28px;
-  color: #60728b;
+.test-ui-page {
+  gap: 12px;
 }
 
-.test-ui-page {
-  gap: 24px;
+.test-ui-table-region {
+  position: relative;
+  min-height: 120px;
+  overflow: hidden;
 }
 
 .management-table td strong {
   display: block;
-  color: #17324d;
+  color: var(--text);
 }
 
 .management-table td small {
   display: block;
   margin-top: 4px;
-  color: #6e7f95;
+  color: var(--muted);
   font-size: 0.78rem;
 }
 
@@ -318,114 +321,7 @@
 
 .test-ui-empty {
   text-align: center;
-  color: #7a8ca5;
-}
-
-.test-ui-paginator {
-  display: grid;
-  grid-template-columns: minmax(210px, 1fr) auto minmax(210px, 1fr);
-  align-items: center;
-  gap: 16px;
-  min-height: 64px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
-  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
   color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.test-ui-paginator-summary strong,
-.test-ui-page-indicator strong {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.test-ui-paginator-navigation {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-
-.test-ui-page-button {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--primary);
-  cursor: pointer;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--text), transparent 94%);
-  transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 140ms ease;
-}
-
-.test-ui-page-button svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.9;
-}
-
-.test-ui-page-button:not(:disabled):hover {
-  border-color: color-mix(in srgb, var(--primary), var(--border) 38%);
-  background: var(--primary-soft);
-  transform: translateY(-1px);
-}
-
-.test-ui-page-button:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--primary), transparent 76%);
-  outline-offset: 2px;
-}
-
-.test-ui-page-button:disabled {
-  border-color: color-mix(in srgb, var(--border), transparent 18%);
-  background: color-mix(in srgb, var(--surface-2), transparent 12%);
-  color: color-mix(in srgb, var(--muted), transparent 52%);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.test-ui-page-indicator {
-  min-width: 116px;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.test-ui-page-size {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 9px;
-  white-space: nowrap;
-}
-
-.test-ui-page-size span {
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.test-ui-page-size select {
-  height: 34px;
-  min-width: 70px;
-  padding: 0 28px 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background-color: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  font-weight: 700;
-  outline: none;
-}
-
-.test-ui-page-size select:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary), transparent 82%);
 }
 
 .test-ui-editor-modal .modal-dialog {
@@ -448,23 +344,36 @@
   flex: 0 0 auto;
 }
 
+.test-ui-form-error {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 10px 22px;
+  border-top: 1px solid color-mix(in srgb, #bf2f45, transparent 68%);
+  border-bottom: 1px solid color-mix(in srgb, #bf2f45, transparent 68%);
+  color: #a92339;
+  background: color-mix(in srgb, #bf2f45, transparent 92%);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
 .test-ui-editor-modal .modal-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  --mdc-outlined-text-field-container-shape: 16px;
+  --mdc-outlined-text-field-container-shape: var(--control-radius, 6px);
   --mdc-outlined-text-field-outline-color: var(--border);
   --mdc-outlined-text-field-hover-outline-color: color-mix(in srgb, var(--primary), var(--border) 48%);
   --mdc-outlined-text-field-focus-outline-color: var(--primary);
-  --mdc-outlined-text-field-label-text-color: #000000;
-  --mdc-outlined-text-field-hover-label-text-color: #000000;
+  --mdc-outlined-text-field-label-text-color: var(--text);
+  --mdc-outlined-text-field-hover-label-text-color: var(--text);
   --mdc-outlined-text-field-focus-label-text-color: var(--primary);
   --mdc-outlined-text-field-label-text-weight: 700;
   --mdc-outlined-text-field-input-text-color: var(--text);
   --mdc-outlined-text-field-input-text-placeholder-color: color-mix(in srgb, var(--muted), transparent 12%);
   --mdc-outlined-text-field-caret-color: var(--primary);
-  --mat-form-field-container-height: 38px;
+  --mat-form-field-container-height: 34px;
   --mat-form-field-container-text-size: 0.95rem;
   --mat-form-field-container-text-line-height: 1.05rem;
   --mat-form-field-container-text-weight: 400;
@@ -497,9 +406,9 @@
 
 .test-ui-section {
   padding: 18px;
-  border: 1px solid #e6edf5;
-  border-radius: 20px;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius, 10px);
+  background: var(--surface-2);
 }
 
 .test-ui-section-heading {
@@ -508,19 +417,20 @@
 
 .test-ui-section-heading h3 {
   margin: 0;
-  color: #17324d;
+  color: var(--text);
   font-size: 1rem;
 }
 
 .test-ui-section-heading p {
   margin: 6px 0 0;
-  color: #6a7a8f;
+  color: var(--muted);
   font-size: 0.85rem;
 }
 
 .test-ui-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 18px;
+  column-gap: 18px;
+  row-gap: 24px;
 }
 
 .profile-field {
@@ -542,16 +452,15 @@
 .test-ui-demo-action {
   display: flex;
   align-items: flex-start;
-  min-height: 38px;
+  min-height: 34px;
   padding-top: 0;
-  transform: translateY(-4px);
 }
 
 .test-ui-demo-action .table-edit-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 38px;
+  height: 34px;
   padding: 0 14px;
 }
 
@@ -572,31 +481,42 @@
   background: var(--surface);
 }
 
+.test-ui-editor-modal :where(.mat-mdc-form-field:has(input[readonly]) .mat-mdc-text-field-wrapper) {
+  background: var(--readonly-background, var(--surface-2));
+}
+
+.test-ui-editor-modal :where(input[readonly]) {
+  color: var(--readonly-text, var(--text));
+  cursor: default;
+  opacity: 1;
+  -webkit-text-fill-color: var(--readonly-text, var(--text));
+}
+
 .test-ui-editor-modal :where(.mat-mdc-form-field-infix) {
-  min-height: 38px;
-  padding-top: 7px;
-  padding-bottom: 7px;
+  min-height: 34px;
+  padding-top: 5px;
+  padding-bottom: 5px;
   display: flex;
   align-items: center;
 }
 
 .test-ui-editor-modal :where(.mat-mdc-text-field-wrapper) {
-  min-height: 38px;
+  min-height: 34px;
 }
 
 .test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-select .mat-mdc-text-field-wrapper) {
-  min-height: 38px;
+  min-height: 34px;
 }
 
 .test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-select .mat-mdc-form-field-infix) {
-  min-height: 38px;
+  min-height: 34px;
   padding-top: 0;
   padding-bottom: 0;
 }
 
 .test-ui-editor-modal :where(.mat-mdc-select-trigger) {
-  min-height: 38px;
-  height: 38px;
+  min-height: 34px;
+  height: 34px;
   line-height: 1.05rem;
   align-items: center;
 }
@@ -607,25 +527,25 @@
 }
 
 .test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-native-select .mat-mdc-text-field-wrapper) {
-  min-height: 38px;
+  min-height: 34px;
 }
 
 .test-ui-editor-modal :where(.mat-mdc-form-field-type-mat-native-select .mat-mdc-form-field-infix) {
-  min-height: 38px;
+  min-height: 34px;
   padding-top: 0;
   padding-bottom: 0;
 }
 
 .test-ui-editor-modal :where(select.mat-mdc-native-select-input) {
-  min-height: 38px;
-  height: 38px;
+  min-height: 34px;
+  height: 34px;
   padding-top: 0;
   padding-bottom: 0;
   line-height: 1.05rem;
 }
 
 .test-ui-editor-modal :where(.mat-mdc-form-field .mdc-floating-label) {
-  color: #000000;
+  color: var(--text);
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -700,14 +620,14 @@
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--control-radius, 6px);
   background: var(--surface);
 }
 
 .test-ui-chip-label {
   display: block;
   margin-bottom: 10px;
-  color: #000000;
+  color: var(--text);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -741,16 +661,15 @@
   margin-bottom: 16px;
 }
 
-.test-ui-inline-check,
 .test-ui-channel-check {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
+  min-height: 34px;
   padding: 6px 12px;
-  border: 1px solid #dce5f1;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: #ffffff;
-  color: #17324d;
+  background: var(--surface);
+  color: var(--text);
   font-size: 0.86rem;
   line-height: 1.25;
   cursor: pointer;
@@ -762,7 +681,7 @@
 
 .test-ui-editor-modal :where(.material-check .mdc-form-field) {
   min-height: 24px;
-  color: #17324d;
+  color: var(--text);
   font-size: 0.86rem;
   line-height: 1.3;
   align-items: center;
@@ -788,7 +707,7 @@
 }
 
 .test-ui-editor-modal :where(.material-check .mdc-label) {
-  color: #17324d;
+  color: var(--text);
   line-height: 1.3;
   word-break: break-word;
 }
@@ -805,9 +724,9 @@
   gap: 18px;
   margin-top: 20px;
   padding: 14px 16px;
-  border-radius: 16px;
-  background: #f4f7fb;
-  color: #52657d;
+  border-radius: var(--panel-radius, 10px);
+  background: var(--surface-2);
+  color: var(--muted);
   font-size: 0.84rem;
 }
 
@@ -815,53 +734,11 @@
   .test-ui-grid {
     grid-template-columns: 1fr;
   }
-
-  .test-ui-paginator {
-    grid-template-columns: 1fr auto;
-  }
-
-  .test-ui-paginator-navigation {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .test-ui-paginator-summary {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .test-ui-page-size {
-    grid-column: 2;
-    grid-row: 2;
-  }
 }
 
 @media (max-width: 640px) {
   .simple-table {
     overflow-x: auto;
-  }
-
-  .test-ui-paginator {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 14px 12px;
-  }
-
-  .test-ui-paginator-navigation {
-    order: 1;
-  }
-
-  .test-ui-paginator-summary {
-    order: 2;
-    text-align: center;
-  }
-
-  .test-ui-page-size {
-    order: 3;
-    justify-content: center;
-    justify-self: auto;
   }
 
   .test-ui-search-help-modal .modal-dialog {

@@ -1,0 +1,38 @@
+:host {
+  display: contents;
+}
+
+.table-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 120px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface), transparent 14%);
+  backdrop-filter: blur(1px);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.table-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid color-mix(in srgb, var(--primary), transparent 76%);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: table-loading-spin 700ms linear infinite;
+}
+
+@keyframes table-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-loading-spinner {
+    animation-duration: 1400ms;
+  }
+}

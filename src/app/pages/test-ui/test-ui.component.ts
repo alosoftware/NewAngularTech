@@ -1,4 +1,5 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
@@ -14,11 +15,15 @@ import { Subject, catchError, debounceTime, distinctUntilChanged, finalize, map,
 import { TestUiItem, TestUiOption, TestUiPayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { StandardTablePaginatorComponent } from '../../shared/components/standard-table-paginator/standard-table-paginator.component';
+import { StandardToggleComponent } from '../../shared/components/standard-toggle/standard-toggle.component';
+import { TableLoadingOverlayComponent } from '../../shared/components/table-loading-overlay/table-loading-overlay.component';
 import { TableSortButtonComponent, TableSortDirection } from '../../shared/components/table-sort-button/table-sort-button.component';
 
 @Component({
   selector: 'app-test-ui',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatAutocompleteModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTimepickerModule, TableSortButtonComponent],
+  imports: [A11yModule, CommonModule, FormsModule, ReactiveFormsModule, MatAutocompleteModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTimepickerModule, PageHeaderComponent, StandardTablePaginatorComponent, StandardToggleComponent, TableLoadingOverlayComponent, TableSortButtonComponent],
   standalone: true,
   templateUrl: './test-ui.component.html',
   styleUrl: './test-ui.component.css'
@@ -28,8 +33,9 @@ export class TestUiComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
   private readonly filterChanges = new Subject<string>();
-  readonly pageSizeOptions = [15, 25, 50, 100];
+  private tableRequestId = 0;
   readonly fixedCategoryOptions: TestUiOption[] = [
     { code: 'RETAIL', label: 'Retail' },
     { code: 'OUTLET', label: 'Outlet' },
@@ -106,13 +112,15 @@ export class TestUiComponent implements OnInit {
   sortDirection: TableSortDirection = '';
   loading = true;
   saving = false;
-  error = '';
+  pageError = '';
+  formError = '';
   searchHelpOpen = false;
   modalOpen = false;
   auditCreatedAt = '';
   auditUpdatedAt = '';
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.document.body.classList.remove('portal-modal-open'));
     this.bindPickerControls();
     this.bindReferenceUserLookup();
     this.bindTableFilter();
@@ -120,8 +128,14 @@ export class TestUiComponent implements OnInit {
   }
 
   @HostListener('document:keydown.escape')
-  closeSearchHelp(): void {
-    this.searchHelpOpen = false;
+  closeTopmostDialog(): void {
+    if (this.searchHelpOpen) {
+      this.closeSearchHelp();
+      return;
+    }
+    if (this.modalOpen) {
+      this.closeEditor();
+    }
   }
 
   onFilterChange(value: string): void {
@@ -130,6 +144,9 @@ export class TestUiComponent implements OnInit {
   }
 
   onPageSizeChange(value: string | number): void {
+    if (this.loading) {
+      return;
+    }
     this.pageSize = Number(value);
     this.currentPage = 1;
     this.load();
@@ -165,14 +182,23 @@ export class TestUiComponent implements OnInit {
     return this.sortDirection === 'asc' ? 'ascending' : 'descending';
   }
 
-  displayedRangeStart(): number {
-    return this.payload.totalRecords === 0 ? 0 : ((this.payload.page - 1) * this.payload.pageSize) + 1;
+  openSearchHelp(): void {
+    this.searchHelpOpen = true;
+    this.syncBodyScrollLock();
   }
 
-  displayedRangeEnd(): number {
-    return this.payload.totalRecords === 0
-      ? 0
-      : Math.min(this.payload.page * this.payload.pageSize, this.payload.totalRecords);
+  closeSearchHelp(): void {
+    this.searchHelpOpen = false;
+    this.syncBodyScrollLock();
+  }
+
+  closeEditor(): void {
+    if (this.saving) {
+      return;
+    }
+    this.modalOpen = false;
+    this.formError = '';
+    this.syncBodyScrollLock();
   }
 
   openNew(): void {
@@ -181,7 +207,9 @@ export class TestUiComponent implements OnInit {
     this.syncPickerControlsFromForm();
     this.auditCreatedAt = '';
     this.auditUpdatedAt = '';
+    this.formError = '';
     this.modalOpen = true;
+    this.syncBodyScrollLock();
   }
 
   openEdit(item: TestUiItem): void {
@@ -239,17 +267,21 @@ export class TestUiComponent implements OnInit {
     this.syncPickerControlsFromForm();
     this.auditCreatedAt = item.createdAt || '';
     this.auditUpdatedAt = item.updatedAt || '';
+    this.formError = '';
     this.modalOpen = true;
+    this.syncBodyScrollLock();
   }
 
   save(): void {
     if (this.form.invalid || this.saving) {
       this.form.markAllAsTouched();
+      this.formError = 'Controlla i campi obbligatori evidenziati prima di salvare.';
+      this.focusFirstInvalidControl();
       return;
     }
 
     this.saving = true;
-    this.error = '';
+    this.formError = '';
     const rawValue = this.form.getRawValue();
     this.api.saveTestUi(this.auth.requireToken(), {
       ...rawValue,
@@ -279,9 +311,11 @@ export class TestUiComponent implements OnInit {
         this.sortField = payload.sortField;
         this.sortDirection = payload.sortDirection;
         this.modalOpen = false;
+        this.formError = '';
+        this.syncBodyScrollLock();
       },
       error: (err: Error) => {
-        this.error = err.message || 'Salvataggio record test UI non riuscito.';
+        this.formError = err.message || 'Salvataggio record Test UI non riuscito.';
       }
     });
   }
@@ -358,13 +392,20 @@ export class TestUiComponent implements OnInit {
   }
 
   private load(): void {
+    const requestId = ++this.tableRequestId;
     this.loading = true;
+    this.pageError = '';
     this.api.testUi(this.auth.requireToken(), this.currentPage, this.pageSize, this.filter, this.sortField, this.sortDirection).pipe(
       finalize(() => {
-        this.loading = false;
+        if (requestId === this.tableRequestId) {
+          this.loading = false;
+        }
       })
     ).subscribe({
       next: (payload) => {
+        if (requestId !== this.tableRequestId) {
+          return;
+        }
         this.payload = payload;
         this.currentPage = payload.page;
         this.pageSize = payload.pageSize;
@@ -372,9 +413,24 @@ export class TestUiComponent implements OnInit {
         this.sortDirection = payload.sortDirection;
       },
       error: (err: Error) => {
-        this.error = err.message || 'Impossibile caricare i record Test UI.';
+        if (requestId === this.tableRequestId) {
+          this.pageError = err.message || 'Impossibile caricare i record Test UI.';
+        }
       }
     });
+  }
+
+  private focusFirstInvalidControl(): void {
+    setTimeout(() => {
+      const control = this.document.querySelector<HTMLElement>(
+        '.test-ui-editor-modal input.ng-invalid, .test-ui-editor-modal textarea.ng-invalid, .test-ui-editor-modal select.ng-invalid'
+      );
+      control?.focus();
+    });
+  }
+
+  private syncBodyScrollLock(): void {
+    this.document.body.classList.toggle('portal-modal-open', this.modalOpen || this.searchHelpOpen);
   }
 
   private bindTableFilter(): void {
