@@ -152,7 +152,8 @@ export class AppShellComponent implements OnInit {
       '/application-logs': 'Log sistema',
       '/privacy': 'Informativa privacy',
       '/gdpr': 'Informazioni GDPR',
-      '/smtp-settings': 'Configurazione SMTP',
+      '/smtp-settings': 'Canali di comunicazione',
+      '/smtp': 'Canali di comunicazione',
       '/calendario': 'Calendario scadenze'
     };
     return titles[this.currentRoute()] ?? 'Portale';

@@ -1,44 +1,210 @@
-<div class="profile-alert success" *ngIf="notice">{{ notice }}</div>
-<div class="profile-alert error" *ngIf="error">{{ error }}</div>
+<div class="profile-alert success" *ngIf="notice" role="status" aria-live="polite">{{ notice }}</div>
+<div class="profile-alert error" *ngIf="pageError" role="alert" aria-live="assertive">{{ pageError }}</div>
 
-<div class="users-page" *ngIf="!loading; else smtpLoading">
+<div class="users-page channels-page" *ngIf="!loading; else channelsLoading">
   <div class="admin-heading users-heading">
     <div>
-      <h1>Configurazione SMTP</h1>
-      <p>Parametri riservati per la spedizione delle email applicative.</p>
+      <h1>Canali di comunicazione</h1>
+      <p>Configura i canali utilizzati dall'applicazione per comunicare con gli utenti.</p>
     </div>
   </div>
 
-  <section class="users-table-card smtp-card">
-    <form class="profile-form-grid" [formGroup]="form" (ngSubmit)="save()">
-      <div class="profile-field wide"><label>Server SMTP</label><input formControlName="host" required></div>
-      <div class="profile-field"><label>Porta</label><input formControlName="port" type="number" required></div>
-      <div class="profile-field"><label>Cifratura</label>
-        <select formControlName="encryption">
-          <option value="STARTTLS">STARTTLS</option>
-          <option value="TLS">TLS</option>
-          <option value="NONE">NONE</option>
-        </select>
-      </div>
-      <div class="profile-field"><label>Nome utente</label><input formControlName="username"></div>
-      <div class="profile-field">
-        <label>Password SMTP</label>
-        <input formControlName="password" type="password" [placeholder]="passwordConfigured ? 'Lascia vuoto per mantenerla' : 'Inserisci password'">
-      </div>
-      <div class="profile-field"><label>Email mittente</label><input formControlName="fromEmail" type="email" required></div>
-      <div class="profile-field"><label>Nome mittente</label><input formControlName="fromName"></div>
-      <div class="profile-field wide"><label>Reply-To</label><input formControlName="replyTo" type="email"></div>
-      <div class="smtp-switch-row wide">
-        <label class="admin-switch"><input formControlName="isEnabled" type="checkbox"><span></span> Abilita spedizione email</label>
-      </div>
-      <div class="smtp-actions wide">
-        <button class="profile-submit" type="submit" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva SMTP' }}</button>
-        <button class="modal-cancel-button" type="button" [disabled]="saving" (click)="sendTest()">Invia email di prova a {{ currentUserEmail() }}</button>
-      </div>
-    </form>
+  <section class="users-table-card channels-card" aria-labelledby="channels-title">
+    <h2 id="channels-title" class="sr-only">Configurazione dei canali</h2>
+
+    <div class="channel-tabs" role="tablist" aria-label="Canali di comunicazione">
+      <button id="email-tab" class="channel-tab" type="button" role="tab"
+        [class.active]="activeTab === 'email'" [attr.aria-selected]="activeTab === 'email'"
+        [attr.tabindex]="activeTab === 'email' ? 0 : -1" aria-controls="email-panel"
+        (click)="selectTab('email')" (keydown)="onTabKeydown($event, 'email')">Email</button>
+      <button id="sms-tab" class="channel-tab" type="button" role="tab"
+        [class.active]="activeTab === 'sms'" [attr.aria-selected]="activeTab === 'sms'"
+        [attr.tabindex]="activeTab === 'sms' ? 0 : -1" aria-controls="sms-panel"
+        (click)="selectTab('sms')" (keydown)="onTabKeydown($event, 'sms')">SMS</button>
+      <button id="whatsapp-tab" class="channel-tab" type="button" role="tab"
+        [class.active]="activeTab === 'whatsapp'" [attr.aria-selected]="activeTab === 'whatsapp'"
+        [attr.tabindex]="activeTab === 'whatsapp' ? 0 : -1" aria-controls="whatsapp-panel"
+        (click)="selectTab('whatsapp')" (keydown)="onTabKeydown($event, 'whatsapp')">WhatsApp</button>
+    </div>
+
+    <div class="form-error-summary" *ngIf="formError" role="alert" aria-live="assertive">
+      {{ formError }}
+    </div>
+
+    <div id="email-panel" class="channel-panel" role="tabpanel" aria-labelledby="email-tab"
+      [hidden]="activeTab !== 'email'">
+      <form [formGroup]="emailForm" (ngSubmit)="saveEmail()" novalidate>
+        <section class="form-section" aria-labelledby="email-section-title">
+          <div class="form-section-heading">
+            <h3 id="email-section-title">Canale email</h3>
+            <p>Parametri SMTP letti e salvati tramite <code>ProjectInfo</code>.</p>
+          </div>
+
+          <div class="channel-form-grid">
+            <mat-form-field class="channel-field wide" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Server SMTP</mat-label>
+              <input matInput formControlName="host" autocomplete="url">
+              <mat-hint>Proprietà SMTPHOST</mat-hint>
+              <mat-error *ngIf="emailForm.controls.host.hasError('required')">Il server SMTP è obbligatorio quando il canale è attivo.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Porta SMTP</mat-label>
+              <input matInput formControlName="port" type="number" inputmode="numeric" step="1" min="1" max="65535">
+              <mat-hint>Proprietà SMTPHOSTPORT</mat-hint>
+              <mat-error>Inserisci una porta compresa tra 1 e 65535.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Nome utente / mittente</mat-label>
+              <input matInput formControlName="username" autocomplete="username">
+              <mat-hint>Proprietà SMTPUSERNAME</mat-hint>
+              <mat-error *ngIf="emailForm.controls.username.hasError('required')">Lo username è obbligatorio quando il canale è attivo.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="channel-field wide" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Password SMTP</mat-label>
+              <input matInput formControlName="password" type="password" autocomplete="new-password"
+                [placeholder]="passwordConfigured ? 'Lascia vuoto per mantenere la password attuale' : 'Inserisci la password'">
+              <mat-hint>{{ passwordConfigured ? 'Password già configurata · SMTPPASSWORD' : 'Proprietà SMTPPASSWORD' }}</mat-hint>
+            </mat-form-field>
+
+            <div class="channel-toggle-row wide">
+              <app-standard-toggle formControlName="tls">Usa TLS (SMTPTLS)</app-standard-toggle>
+              <app-standard-toggle formControlName="enabled">Abilita il canale email (SMTPENABLED)</app-standard-toggle>
+            </div>
+          </div>
+        </section>
+
+        <div class="channel-actions">
+          <button class="profile-submit" type="submit" [disabled]="savingChannel !== null || sendingTestEmail || sendingTestSms">
+            {{ savingChannel === 'email' ? 'Salvataggio...' : 'Salva configurazione email' }}
+          </button>
+        </div>
+      </form>
+
+      <section class="form-section test-email-section" aria-labelledby="test-email-section-title">
+        <div class="form-section-heading">
+          <h3 id="test-email-section-title">Email di test</h3>
+          <p>L'invio utilizza la configurazione email già salvata e attiva.</p>
+        </div>
+
+        <form class="test-email-form" [formGroup]="testEmailForm" (ngSubmit)="sendTestEmail()" novalidate>
+          <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Destinatario</mat-label>
+            <input id="test-email-recipient" matInput formControlName="recipient" type="email"
+              inputmode="email" autocomplete="email" placeholder="nome@dominio.it">
+            <mat-hint>Indirizzo a cui inviare il messaggio di prova</mat-hint>
+            <mat-error *ngIf="testEmailForm.controls.recipient.hasError('required')">Il destinatario è obbligatorio.</mat-error>
+            <mat-error *ngIf="testEmailForm.controls.recipient.hasError('email')">Inserisci un indirizzo email valido.</mat-error>
+          </mat-form-field>
+
+          <button class="profile-submit test-email-button" type="submit"
+            [disabled]="savingChannel !== null || sendingTestEmail || sendingTestSms">
+            {{ sendingTestEmail ? 'Invio in corso...' : 'Invia email di test' }}
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <div id="sms-panel" class="channel-panel" role="tabpanel" aria-labelledby="sms-tab"
+      [hidden]="activeTab !== 'sms'">
+      <form [formGroup]="smsForm" (ngSubmit)="saveSms()" novalidate>
+        <section class="form-section" aria-labelledby="sms-section-title">
+          <div class="form-section-heading">
+            <h3 id="sms-section-title">Canale SMS</h3>
+            <p>Credenziali e parametri del provider SMS gestiti tramite <code>ProjectInfo</code>.</p>
+          </div>
+
+          <div class="channel-form-grid">
+            <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Auth key</mat-label>
+              <input matInput formControlName="authKey" type="password" autocomplete="new-password"
+                [placeholder]="authKeyConfigured ? 'Lascia vuoto per mantenere la chiave attuale' : 'Inserisci auth key'">
+              <mat-hint>{{ authKeyConfigured ? 'Chiave già configurata · SMS_AUTH_KEY' : 'Proprietà SMS_AUTH_KEY' }}</mat-hint>
+              <mat-error>Auth key obbligatoria quando il canale è attivo.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Auth secret</mat-label>
+              <input matInput formControlName="authSecret" type="password" autocomplete="new-password"
+                [placeholder]="authSecretConfigured ? 'Lascia vuoto per mantenere il secret attuale' : 'Inserisci auth secret'">
+              <mat-hint>{{ authSecretConfigured ? 'Secret già configurato · SMS_AUTH_SECRET' : 'Proprietà SMS_AUTH_SECRET' }}</mat-hint>
+              <mat-error>Auth secret obbligatorio quando il canale è attivo.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Mittente SMS</mat-label>
+              <input matInput formControlName="sender" autocomplete="off">
+              <mat-hint>Proprietà SMSSENDER</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Campo numero cellulare</mat-label>
+              <input matInput formControlName="phoneField" autocomplete="off" placeholder="Esempio: mobilePhone">
+              <mat-hint>Proprietà SMSPHONEFIELD</mat-hint>
+              <mat-error>Il campo del numero è obbligatorio quando il canale è attivo.</mat-error>
+            </mat-form-field>
+
+            <div class="channel-toggle-row wide">
+              <app-standard-toggle formControlName="enabled">Abilita il canale SMS (SMSENABLED)</app-standard-toggle>
+            </div>
+          </div>
+        </section>
+
+        <div class="channel-actions">
+          <button class="profile-submit" type="submit" [disabled]="savingChannel !== null || sendingTestEmail || sendingTestSms">
+            {{ savingChannel === 'sms' ? 'Salvataggio...' : 'Salva configurazione SMS' }}
+          </button>
+        </div>
+      </form>
+
+      <section class="form-section test-sms-section" aria-labelledby="test-sms-section-title">
+        <div class="form-section-heading">
+          <h3 id="test-sms-section-title">Test di spedizione</h3>
+          <p>L'invio utilizza la configurazione SMS già salvata e attiva.</p>
+        </div>
+
+        <form id="test-sms-form" class="test-sms-form" [formGroup]="testSmsForm" (ngSubmit)="sendTestSms()" novalidate>
+          <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Numero di cellulare del destinatario</mat-label>
+            <input id="test-sms-recipient" matInput formControlName="recipient" type="tel"
+              inputmode="tel" autocomplete="tel" placeholder="Esempio: +39 333 1234567">
+            <mat-hint>Numero a cui inviare il messaggio di prova</mat-hint>
+            <mat-error *ngIf="testSmsForm.controls.recipient.hasError('required')">Il numero di cellulare è obbligatorio.</mat-error>
+            <mat-error *ngIf="testSmsForm.controls.recipient.hasError('pattern')">Inserisci un numero di cellulare valido.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="channel-field" appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Testo dell'SMS</mat-label>
+            <textarea id="test-sms-message" matInput formControlName="message" rows="3" maxlength="160"
+              placeholder="Inserisci il messaggio di test"></textarea>
+            <mat-hint align="end">{{ testSmsForm.controls.message.value.length }}/160</mat-hint>
+            <mat-error *ngIf="testSmsForm.controls.message.hasError('required')">Il testo dell'SMS è obbligatorio.</mat-error>
+            <mat-error *ngIf="testSmsForm.controls.message.hasError('maxlength')">Il testo non può superare 160 caratteri.</mat-error>
+          </mat-form-field>
+
+          <button class="profile-submit test-sms-button" type="submit"
+            [disabled]="savingChannel !== null || sendingTestEmail || sendingTestSms">
+            {{ sendingTestSms ? 'Invio in corso...' : 'Invia SMS di test' }}
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <div id="whatsapp-panel" class="channel-panel" role="tabpanel" aria-labelledby="whatsapp-tab"
+      [hidden]="activeTab !== 'whatsapp'">
+      <section class="form-section whatsapp-placeholder" aria-labelledby="whatsapp-section-title">
+        <div class="form-section-heading">
+          <h3 id="whatsapp-section-title">Canale WhatsApp</h3>
+          <p>La configurazione di questo canale verrà aggiunta in una fase successiva.</p>
+        </div>
+        <strong>T.B.D.</strong>
+      </section>
+    </div>
   </section>
 </div>
 
-<ng-template #smtpLoading>
-  <div class="simple-loading">Caricamento configurazione SMTP...</div>
+<ng-template #channelsLoading>
+  <div class="simple-loading" role="status">Caricamento configurazione dei canali...</div>
 </ng-template>

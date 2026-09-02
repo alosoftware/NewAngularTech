@@ -12,6 +12,7 @@ import { HistoryComponent } from './pages/history/history.component';
 import { LogsComponent } from './pages/logs/logs.component';
 import { ApiKeysComponent } from './pages/api-keys/api-keys.component';
 import { LoginComponent } from './pages/login/login.component';
+import { MandatoryPasswordChangeComponent } from './pages/mandatory-password-change/mandatory-password-change.component';
 import { MenuOrderComponent } from './pages/menu-order/menu-order.component';
 import { MenusComponent } from './pages/menus/menus.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
@@ -27,6 +28,7 @@ import { VersionsComponent } from './pages/versions/versions.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
+  { path: 'cambio-password-obbligatorio', component: MandatoryPasswordChangeComponent, canActivate: [authGuard] },
   {
     path: '',
     component: AppShellComponent,

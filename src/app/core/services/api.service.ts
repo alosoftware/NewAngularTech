@@ -4,6 +4,7 @@ import { Observable, catchError, map, throwError } from 'rxjs';
 import {
   ApiKeysPayload,
   BackupPayload,
+  CommunicationChannelsSettings,
   DashboardData,
   DeadlineItem,
   DeadlinePayload,
@@ -15,13 +16,14 @@ import {
   MenusPayload,
   Organization,
   OrganizationsPayload,
+  PasswordRecoveryChoice,
+  PasswordRecoveryResponse,
   Preferences,
   PortalEnvelope,
   Profile,
   ProfilePayload,
   ProfilesPayload,
   ShellData,
-  SmtpSettings,
   TestUiItem,
   TestUiOption,
   TestUiPayload,
@@ -42,6 +44,18 @@ export class ApiService {
 
   login(payload: LoginPayload): Observable<LoginResponse> {
     return this.post<LoginResponse>('login', { ...payload });
+  }
+
+  passwordRecoveryChoices(): Observable<PasswordRecoveryChoice[]> {
+    return this.standardLogin({ authtype: 100 }).pipe(map((response) => response.choices || []));
+  }
+
+  requestPasswordRecovery(choice: PasswordRecoveryChoice, username: string): Observable<PasswordRecoveryResponse> {
+    return this.standardLogin({ authtype: choice.codice_fase_1, username });
+  }
+
+  verifyPasswordRecovery(choice: PasswordRecoveryChoice, otp: string): Observable<PasswordRecoveryResponse> {
+    return this.standardLogin({ authtype: choice.codice_fase_2, otp });
   }
 
   session(token: string): Observable<ShellData> {
@@ -136,16 +150,20 @@ export class ApiService {
     return this.post<ApiKeysPayload>('api-keys', { token, action: 'delete', id });
   }
 
-  smtp(token: string): Observable<SmtpSettings> {
-    return this.post<SmtpSettings>('smtp', { token, action: 'get' });
+  communicationChannels(token: string): Observable<CommunicationChannelsSettings> {
+    return this.post<CommunicationChannelsSettings>('communication-channels', { token, action: 'get' });
   }
 
-  saveSmtp(token: string, payload: Record<string, unknown>): Observable<SmtpSettings> {
-    return this.post<SmtpSettings>('smtp', { token, action: 'save', ...payload });
+  saveCommunicationChannel(token: string, channel: 'email' | 'sms', payload: Record<string, unknown>): Observable<CommunicationChannelsSettings> {
+    return this.post<CommunicationChannelsSettings>('communication-channels', { token, action: 'save', channel, ...payload });
   }
 
-  testSmtp(token: string): Observable<SmtpSettings> {
-    return this.post<SmtpSettings>('smtp', { token, action: 'test' });
+  sendCommunicationTestEmail(token: string, recipient: string): Observable<CommunicationChannelsSettings> {
+    return this.post<CommunicationChannelsSettings>('communication-channels', { token, action: 'testEmail', recipient });
+  }
+
+  sendCommunicationTestSms(token: string, recipient: string, message: string): Observable<CommunicationChannelsSettings> {
+    return this.post<CommunicationChannelsSettings>('communication-channels', { token, action: 'testSms', recipient, message });
   }
 
   favorites(token: string): Observable<FavoritesPayload> {
@@ -243,6 +261,28 @@ export class ApiService {
         const httpError = error as HttpErrorResponse;
         const backendMessage = this.extractBackendError(httpError);
         return throwError(() => new Error(backendMessage || 'Errore di comunicazione con il server.'));
+      })
+    );
+  }
+
+  private standardLogin(payload: Record<string, unknown>): Observable<PasswordRecoveryResponse> {
+    return this.http.post<PasswordRecoveryResponse>(`${BACKEND_BASE_URL}/restapi/core/login`, {
+      apikey: PORTAL_API_KEY,
+      method: 'login',
+      ...payload
+    }).pipe(
+      map((response) => {
+        if (!response.success) {
+          throw new Error(response.error || 'Operazione non completata.');
+        }
+        return response;
+      }),
+      catchError((error: unknown) => {
+        if (error instanceof Error && !(error instanceof HttpErrorResponse)) {
+          return throwError(() => error);
+        }
+        const message = this.extractBackendError(error as HttpErrorResponse);
+        return throwError(() => new Error(message || 'Errore di comunicazione con il server.'));
       })
     );
   }

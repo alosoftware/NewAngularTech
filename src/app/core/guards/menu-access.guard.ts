@@ -15,6 +15,9 @@ export const menuAccessGuard: CanActivateChildFn = (route, state) => {
   if (!auth.hasToken()) {
     return router.createUrlTree(['/login']);
   }
+  if (auth.mustChangePassword()) {
+    return router.createUrlTree(['/cambio-password-obbligatorio']);
+  }
   if (!targetRoute) {
     return true;
   }
@@ -34,6 +37,9 @@ export const menuAccessGuard: CanActivateChildFn = (route, state) => {
     map((shell) => {
       if (!shell) {
         return router.createUrlTree(['/login']);
+      }
+      if (auth.mustChangePassword()) {
+        return router.createUrlTree(['/cambio-password-obbligatorio']);
       }
       return resolveAccess();
     }),

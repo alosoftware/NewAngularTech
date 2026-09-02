@@ -10,12 +10,15 @@ import { menuUrlToRoute, routeAllowedByMenu } from '../utils/menu-routing.util';
 export class AuthService {
   private readonly api = inject(ApiService);
   private readonly tokenKey = 'newtech.portal.token';
+  private readonly passwordChangeKey = 'newtech.portal.mustChangePassword';
   private readonly tokenState = signal<string | null>(localStorage.getItem(this.tokenKey));
   private readonly shellState = signal<ShellData | null>(null);
+  private readonly passwordChangeState = signal(localStorage.getItem(this.passwordChangeKey) === 'true');
 
   readonly token = computed(() => this.tokenState());
   readonly shell = computed(() => this.shellState());
   readonly isAuthenticated = computed(() => !!this.tokenState());
+  readonly mustChangePassword = computed(() => this.passwordChangeState());
 
   hasToken(): boolean {
     return !!this.tokenState();
@@ -65,7 +68,10 @@ export class AuthService {
       return of(null);
     }
     return this.api.session(token).pipe(
-      tap((shell) => this.shellState.set(shell)),
+      tap((shell) => {
+        this.shellState.set(shell);
+        this.setMustChangePassword(!!shell.mustChangePassword);
+      }),
       catchError(() => {
         this.clearSession();
         return of(null);
@@ -110,6 +116,18 @@ export class AuthService {
     });
   }
 
+  completePasswordChange(token: string, shell: ShellData): void {
+    this.tokenState.set(token);
+    localStorage.setItem(this.tokenKey, token);
+    this.shellState.set(shell);
+    this.setMustChangePassword(false);
+  }
+
+  replaceToken(token: string): void {
+    this.tokenState.set(token);
+    localStorage.setItem(this.tokenKey, token);
+  }
+
   private applyLogin(response: LoginResponse): ShellData {
     const shell: ShellData = {
       user: response.user,
@@ -122,12 +140,23 @@ export class AuthService {
     this.tokenState.set(response.token);
     localStorage.setItem(this.tokenKey, response.token);
     this.shellState.set(shell);
+    this.setMustChangePassword(!!response.mustChangePassword);
     return shell;
+  }
+
+  private setMustChangePassword(required: boolean): void {
+    this.passwordChangeState.set(required);
+    if (required) {
+      localStorage.setItem(this.passwordChangeKey, 'true');
+    } else {
+      localStorage.removeItem(this.passwordChangeKey);
+    }
   }
 
   private clearSession(): void {
     this.tokenState.set(null);
     this.shellState.set(null);
     localStorage.removeItem(this.tokenKey);
+    this.setMustChangePassword(false);
   }
 }

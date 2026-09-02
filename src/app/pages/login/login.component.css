@@ -136,6 +136,34 @@
   font-weight: 700;
 }
 
+.field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.forgot-password {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4e5ed0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.forgot-password:hover,
+.forgot-password:focus-visible {
+  background: #e3e8ff;
+  outline: 2px solid #6877df33;
+  outline-offset: 2px;
+}
+
 .input-wrap {
   position: relative;
 }
@@ -193,6 +221,110 @@
   color: #8190aa;
   font-size: 11px;
   line-height: 1.8;
+}
+
+.recovery-panel {
+  min-height: 420px;
+}
+
+.back-button,
+.resend-button {
+  border: 0;
+  background: transparent;
+  color: #5265d5;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back-button {
+  margin: 0 0 25px;
+  padding: 0;
+}
+
+.recovery-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #dff6ff, #e9e4ff);
+  color: #4d5fd5;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.recovery-content {
+  display: grid;
+  gap: 10px;
+}
+
+.recovery-prompt,
+.privacy-message,
+.recovery-complete p {
+  color: #5e6f8d;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.channel-button {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce4f2;
+  border-radius: 13px;
+  background: #fff;
+  color: #17264b;
+  text-align: left;
+  cursor: pointer;
+}
+
+.channel-button:hover,
+.channel-button:focus-visible {
+  border-color: #7182e4;
+  background: #f8f9ff;
+  outline: 3px solid #526adc12;
+}
+
+.channel-button small {
+  display: block;
+  margin-top: 3px;
+  color: #7a88a2;
+}
+
+.channel-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #edf1ff;
+  color: #5063d3;
+  font-weight: 800;
+}
+
+.otp-input {
+  letter-spacing: .1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.resend-button {
+  display: block;
+  margin: 15px auto 0;
+}
+
+.back-button:disabled,
+.resend-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.recovery-complete {
+  padding: 15px 0 0;
 }
 
 @media (max-width: 850px) {

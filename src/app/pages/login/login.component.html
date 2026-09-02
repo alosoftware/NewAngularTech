@@ -14,6 +14,7 @@
         <span>NewTech</span>
       </div>
 
+      <ng-container *ngIf="recoveryStep === 'login'; else recoveryPanel">
       <h2>Bentornato</h2>
       <p class="intro">Accedi al tuo spazio di lavoro con le credenziali personali.</p>
 
@@ -31,7 +32,12 @@
         </div>
 
         <div class="field">
-          <label for="password">Password</label>
+          <div class="field-heading">
+            <label for="password">Password</label>
+            <button *ngIf="recoveryChoices.length" class="forgot-password" type="button" (click)="openRecovery()">
+              <span aria-hidden="true">✦</span> Password dimenticata?
+            </button>
+          </div>
           <div class="input-wrap">
             <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Inserisci la password" autocomplete="current-password">
             <button class="password-toggle" type="button" (click)="showPassword = !showPassword">
@@ -44,6 +50,63 @@
           {{ loading ? 'Accesso in corso...' : 'Accedi' }}
         </button>
       </form>
+      </ng-container>
+
+      <ng-template #recoveryPanel>
+        <section class="recovery-panel" aria-live="polite">
+          <button class="back-button" type="button" (click)="closeRecovery()" [disabled]="recoveryLoading" aria-label="Torna alla pagina di login">← Torna al login</button>
+
+          <div class="recovery-icon" aria-hidden="true">⌁</div>
+          <h2>{{ recoveryStep === 'complete' ? 'Controlla i tuoi messaggi' : 'Recupera la password' }}</h2>
+          <p class="intro" *ngIf="recoveryStep !== 'complete'">Ti aiutiamo a rientrare nel tuo account in pochi passaggi.</p>
+
+          <div class="alert" *ngIf="recoveryError" role="alert">
+            <i>!</i><span>{{ recoveryError }}</span>
+          </div>
+
+          <div *ngIf="recoveryStep === 'choice'" class="recovery-content">
+            <p class="recovery-prompt">Come vuoi ricevere il codice di verifica?</p>
+            <button *ngFor="let choice of recoveryChoices" class="channel-button" type="button" (click)="selectRecoveryChoice(choice)">
+              <span class="channel-icon" aria-hidden="true">{{ choice.codice === 'e' ? '@' : choice.codice === 'w' ? '◉' : '✆' }}</span>
+              <span><strong>{{ choice.label }}</strong><small>Ricevi il codice tramite {{ choice.label }}</small></span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <form *ngIf="recoveryStep === 'contact'" [formGroup]="recoveryForm" (ngSubmit)="requestRecovery()">
+            <div class="field">
+              <label for="recovery-contact">{{ selectedChoice?.label }}</label>
+              <div class="input-wrap">
+                <input id="recovery-contact" type="text" formControlName="contact" [placeholder]="selectedChoice?.placeholder || 'Inserisci il recapito'" autocomplete="email" autofocus>
+              </div>
+            </div>
+            <button class="login-button" type="submit" [disabled]="recoveryLoading">
+              {{ recoveryLoading ? 'Invio in corso...' : 'Invia il codice' }}
+            </button>
+          </form>
+
+          <form *ngIf="recoveryStep === 'otp'" [formGroup]="recoveryForm" (ngSubmit)="verifyRecovery()">
+            <p class="privacy-message">Se il recapito corrisponde a un account, riceverai un codice di verifica.</p>
+            <div class="field">
+              <label for="recovery-otp">Codice di verifica</label>
+              <div class="input-wrap">
+                <input id="recovery-otp" class="otp-input" type="text" inputmode="numeric" formControlName="otp" placeholder="Inserisci il codice ricevuto" autocomplete="one-time-code">
+              </div>
+            </div>
+            <button class="login-button" type="submit" [disabled]="recoveryLoading">
+              {{ recoveryLoading ? 'Verifica in corso...' : 'Verifica codice' }}
+            </button>
+            <button class="resend-button" type="button" (click)="requestRecovery()" [disabled]="recoveryLoading || !canResend">
+              {{ canResend ? 'Invia di nuovo' : 'Invia di nuovo tra ' + resendSeconds + ' s' }}
+            </button>
+          </form>
+
+          <div *ngIf="recoveryStep === 'complete'" class="recovery-complete">
+            <p>La nuova password è stata inviata tramite <strong>{{ selectedChoice?.label }}</strong>. Usala per accedere e cambiala quando richiesto.</p>
+            <button class="login-button" type="button" (click)="closeRecovery()">Torna al login</button>
+          </div>
+        </section>
+      </ng-template>
 
       <footer class="footer">
         © 2026 NewTech<br>

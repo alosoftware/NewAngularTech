@@ -71,10 +71,32 @@ export interface ShellData {
   systemVersions: VersionsPayload;
   menuSections: MenuSection[];
   menu: MenuItem[];
+  mustChangePassword?: boolean;
 }
 
 export interface LoginResponse extends ShellData {
   token: string;
+  mustChangePassword: boolean;
+}
+
+export interface PasswordRecoveryChoice {
+  id: number;
+  codice: string;
+  label: string;
+  placeholder: string;
+  codice_fase_1: number;
+  codice_fase_2: number;
+}
+
+export interface PasswordRecoveryResponse {
+  method: string;
+  success: boolean;
+  errorcode: string;
+  error?: string;
+  choices?: PasswordRecoveryChoice[];
+  otpLength?: number;
+  otpExpiresInSeconds?: number;
+  resendAfterSeconds?: number;
 }
 
 export interface DashboardTask {
@@ -348,18 +370,31 @@ export interface ApiKeysPayload {
   generatedKey?: string;
 }
 
-export interface SmtpSettings {
+export interface EmailChannelSettings {
+  enabled: boolean;
   host: string;
   port: number;
-  encryption: string;
   username: string;
-  password?: string;
-  fromEmail: string;
-  fromName: string;
-  replyTo: string;
-  isEnabled: boolean;
+  tls: boolean;
   passwordConfigured?: boolean;
-  updatedAt?: string;
+}
+
+export interface SmsChannelSettings {
+  enabled: boolean;
+  sender: string;
+  phoneField: string;
+  authKeyConfigured?: boolean;
+  authSecretConfigured?: boolean;
+}
+
+export interface WhatsAppChannelSettings {
+  status: string;
+}
+
+export interface CommunicationChannelsSettings {
+  email: EmailChannelSettings;
+  sms: SmsChannelSettings;
+  whatsapp: WhatsAppChannelSettings;
   message?: string;
 }
 
@@ -431,4 +466,6 @@ export interface ProfilePayload {
   initials: string;
   photoData?: string;
   hasPhoto?: boolean;
+  token?: string;
+  mustChangePassword?: boolean;
 }

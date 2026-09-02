@@ -146,6 +146,9 @@ export class ProfileComponent implements OnInit {
       })
     ).subscribe({
       next: (payload) => {
+        if (payload.token) {
+          this.auth.replaceToken(payload.token);
+        }
         this.applyPayload(payload);
       },
       error: (err: Error) => {
