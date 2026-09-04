@@ -23,6 +23,7 @@ export interface PortalUser {
   organizationId: string;
   isAdmin: boolean;
   isActive: boolean;
+  mustChangePassword?: boolean;
 }
 
 export interface Preferences {
@@ -242,6 +243,7 @@ export interface UserItem {
   email: string;
   phone: string;
   isActive: boolean;
+  mustChangePassword?: boolean;
   createdAt?: string;
   loginMethod: string;
   roleId: string;

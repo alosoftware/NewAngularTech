@@ -41,7 +41,7 @@
             <td>{{ row.roleName || roleName(row.roleId) }}</td>
             <td>{{ row.profileName || '—' }}</td>
             <td>{{ loginMethodLabel(row.loginMethod) }}</td>
-            <td><span class="users-status" [class.inactive]="!row.isActive">{{ row.isActive ? 'Attivo' : 'Disattivo' }}</span></td>
+            <td><span class="users-status" [class.inactive]="!row.isActive">{{ row.isActive ? 'Attivo' : 'Disattivo' }}</span><small *ngIf="row.mustChangePassword">Cambio password richiesto</small></td>
             <td><button class="table-link table-edit-button" type="button" (click)="openEdit(row)">Modifica</button></td>
           </tr>
           <tr *ngIf="!payload.users.length"><td colspan="7" class="users-empty">Nessun utente corrisponde al filtro inserito.</td></tr>
@@ -97,7 +97,7 @@
         <section class="users-form-section">
           <div class="users-section-heading"><h3>Sicurezza e autorizzazioni</h3><p>Metodo di autenticazione, ruolo applicativo e profilo menu.</p></div>
           <div class="profile-form-grid users-form-grid">
-            <div class="profile-field users-password-field"><mat-form-field class="portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Password</mat-label><input matInput formControlName="password" type="password" autocomplete="new-password"></mat-form-field><small>{{ form.value.id ? 'Lascia vuoto per conservare la password attuale.' : 'Per un nuovo utente sono richiesti almeno 8 caratteri.' }}</small></div>
+            <div class="profile-field users-password-field"><mat-form-field class="portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Password</mat-label><input matInput formControlName="password" type="password" autocomplete="new-password"></mat-form-field><small>{{ form.value.id ? 'Lascia vuoto per conservarla. Se valorizzata, la password è temporanea e l’utente dovrà cambiarla al prossimo accesso.' : 'Sono richiesti almeno 8 caratteri; l’utente dovrà cambiarla al primo accesso.' }}</small></div>
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Modalità di accesso</mat-label><select matNativeControl formControlName="loginMethod"><option value="PASSWORD">Password</option><option value="EMAIL_OTP">Codice email</option><option value="PASSWORD_EMAIL_OTP">Password + codice email</option><option value="PASSWORD_TOTP">Password + Authenticator</option></select></mat-form-field>
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Ruolo</mat-label><select matNativeControl formControlName="roleId"><option *ngFor="let role of payload.roles" [value]="role.id">{{ role.name }}</option></select></mat-form-field>
             <mat-form-field class="profile-field portal-material-field" appearance="outline" subscriptSizing="dynamic"><mat-label>Profilo</mat-label><select matNativeControl formControlName="profileId"><option value="">Nessun profilo</option><option *ngFor="let profile of payload.profiles" [value]="profile.id">{{ profile.name }}</option></select></mat-form-field>
