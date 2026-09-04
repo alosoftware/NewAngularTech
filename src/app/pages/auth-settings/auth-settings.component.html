@@ -42,15 +42,8 @@
         </form>
       </article>
 
-      <article class="card profile-card">
-        <h2>Google / Microsoft Authenticator</h2>
-        <p>{{ vm.totpReady ? 'Authenticator associato e confermato.' : 'Authenticator non ancora associato.' }}</p>
-        <div class="profile-field">
-          <label>Stato associazione</label>
-          <input [value]="vm.totpReady ? 'Associato e verificato' : 'Da configurare'" readonly>
-        </div>
-        <small class="profile-help">Per configurare o cambiare la foto profilo puoi usare la pagina completa del profilo.</small>
-        <a class="profile-submit auth-link" routerLink="/profile">Apri profilo completo</a>
+      <article class="card profile-card authenticator-card">
+        <app-totp-manager [profile]="vm" (profileChange)="onTotpProfileChange($event)"></app-totp-manager>
       </article>
     </div>
   </section>

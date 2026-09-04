@@ -6,10 +6,11 @@ import { finalize } from 'rxjs';
 import { ProfilePayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { TotpManagerComponent } from '../../shared/totp-manager/totp-manager.component';
 
 @Component({
   selector: 'app-auth-settings',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TotpManagerComponent],
   templateUrl: './auth-settings.component.html',
   styleUrl: './auth-settings.component.css'
 })
@@ -64,6 +65,14 @@ export class AuthSettingsComponent implements OnInit {
       error: (err: Error) => {
         this.error = err.message || 'Aggiornamento autenticazione non riuscito.';
       }
+    });
+  }
+
+  onTotpProfileChange(payload: ProfilePayload): void {
+    this.payload = payload;
+    this.form.reset({
+      loginMethod: payload.loginMethod || 'PASSWORD',
+      currentPassword: ''
     });
   }
 

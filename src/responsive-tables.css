@@ -1,0 +1,219 @@
+@media (max-width: 760px) {
+  table[data-responsive-table='native'],
+  table[data-responsive-table='native'] tbody {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  table[data-responsive-table='native'] thead {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  table[data-responsive-table='native'] tbody {
+    display: grid !important;
+    gap: 12px;
+    padding: 12px;
+    background: var(--surface-2);
+  }
+
+  table[data-responsive-table='native'] tbody > tr {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 9px 12px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--panel-radius, 10px);
+    background: var(--surface) !important;
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--text), transparent 94%);
+  }
+
+  table[data-responsive-table='native'] tbody > tr:hover {
+    background: var(--surface) !important;
+  }
+
+  table[data-responsive-table='native'] tbody > tr > td {
+    display: flex !important;
+    grid-column: span 1;
+    flex-direction: column;
+    align-items: flex-start !important;
+    justify-content: center;
+    gap: 4px;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 9px 3px !important;
+    overflow-wrap: anywhere;
+    white-space: normal !important;
+    border: 0 !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--border), transparent 35%) !important;
+    color: var(--text);
+    background: transparent !important;
+    text-align: left !important;
+  }
+
+  table[data-responsive-table='native'] tbody > tr > td[data-card-width='full'] {
+    grid-column: 1 / -1;
+  }
+
+  table[data-responsive-table='native'] tbody > tr > td::before,
+  [data-responsive-table='tabulator'] .tabulator-row > .tabulator-cell::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  table[data-responsive-table='native'] tbody > tr > td:last-child {
+    border-bottom: 0 !important;
+  }
+
+  table[data-responsive-table='native'] tbody > tr.responsive-table-status-row {
+    display: block !important;
+  }
+
+  table[data-responsive-table='native'] tbody > tr.responsive-table-status-row > td {
+    display: block !important;
+    padding: 20px 8px !important;
+    border: 0 !important;
+    color: var(--muted);
+    text-align: center !important;
+  }
+
+  table[data-responsive-table='native'] tbody > tr.responsive-table-status-row > td::before {
+    content: none;
+  }
+
+  table[data-responsive-table='native'] :is(strong, small, code, pre, a, span) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal !important;
+  }
+
+  .management-table:has(table[data-responsive-table='native']),
+  .simple-table:has(table[data-responsive-table='native']),
+  .history-table-scroll:has(table[data-responsive-table='native']),
+  .test-ui-table-region:has(table[data-responsive-table='native']),
+  .standard-table-region:has(table[data-responsive-table='native']) {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .standard-table-card:has(table[data-responsive-table='native']) {
+    overflow: hidden !important;
+  }
+
+  [data-responsive-table='tabulator'] {
+    height: auto !important;
+    min-width: 0 !important;
+    border: 0 !important;
+    background: var(--surface-2) !important;
+  }
+
+  [data-responsive-table='tabulator'] > .tabulator-header {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+  }
+
+  [data-responsive-table='tabulator'] .tabulator-tableholder,
+  [data-responsive-table='tabulator'] .tabulator-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--surface-2) !important;
+  }
+
+  [data-responsive-table='tabulator'] .tabulator-table {
+    display: grid !important;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  [data-responsive-table='tabulator'] .tabulator-row {
+    position: relative !important;
+    inset: auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 9px 12px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--panel-radius, 10px);
+    color: var(--text) !important;
+    background: var(--surface) !important;
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--text), transparent 94%);
+  }
+
+  [data-responsive-table='tabulator'] .tabulator-row > .tabulator-cell {
+    display: flex !important;
+    grid-column: span 1;
+    flex-direction: column;
+    align-items: flex-start !important;
+    justify-content: center;
+    gap: 4px;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 9px 3px !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    border: 0 !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--border), transparent 35%) !important;
+  }
+
+  [data-responsive-table='tabulator'] .tabulator-row > .tabulator-cell[data-card-width='full'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-responsive-table='tabulator'] .tabulator-footer {
+    position: relative;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+}
+
+@media (max-width: 420px) {
+  table[data-responsive-table='native'] tbody > tr,
+  [data-responsive-table='tabulator'] .tabulator-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  table[data-responsive-table='native'] tbody > tr > td,
+  [data-responsive-table='tabulator'] .tabulator-row > .tabulator-cell {
+    grid-column: 1 / -1;
+  }
+}
+
+html[data-layout-density='compact'] table[data-responsive-table='native'] tbody,
+html[data-layout-density='compact'] [data-responsive-table='tabulator'] .tabulator-table {
+  gap: 8px;
+}
+
+html[data-layout-density='compact'] table[data-responsive-table='native'] tbody > tr,
+html[data-layout-density='compact'] [data-responsive-table='tabulator'] .tabulator-row {
+  padding-block: 5px !important;
+}

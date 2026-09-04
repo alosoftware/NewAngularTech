@@ -31,7 +31,7 @@
             <th [attr.aria-sort]="ariaSort('profile')"><span class="users-sortable-heading">Profilo <app-table-sort-button column="profile" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
             <th [attr.aria-sort]="ariaSort('loginMethod')"><span class="users-sortable-heading">Accesso <app-table-sort-button column="loginMethod" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
             <th [attr.aria-sort]="ariaSort('status')"><span class="users-sortable-heading">Stato <app-table-sort-button column="status" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
-            <th aria-label="Azioni"></th>
+            <th>Azioni</th>
           </tr>
         </thead>
         <tbody>

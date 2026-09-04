@@ -1,0 +1,75 @@
+<h2>Associazione Authenticator</h2>
+<p>Compatibile con Google Authenticator, Microsoft Authenticator e le app TOTP standard.</p>
+
+<div class="profile-alert success" role="status" *ngIf="notice">{{ notice }}</div>
+<div class="profile-alert error" role="alert" *ngIf="error">{{ error }}</div>
+
+<div class="profile-field">
+  <label>Stato associazione</label>
+  <input [value]="profile.totpReady ? 'Associato e verificato' : 'Da configurare'" readonly>
+</div>
+
+<form *ngIf="!profile.totpReady && !setup" class="totp-form" [formGroup]="startForm" (ngSubmit)="start()">
+  <div class="profile-field">
+    <label for="totp-current-password">Password attuale</label>
+    <input id="totp-current-password" formControlName="currentPassword" type="password" autocomplete="current-password">
+    <small class="profile-help" *ngIf="startForm.controls.currentPassword.touched && startForm.controls.currentPassword.invalid">Inserisci la password attuale.</small>
+  </div>
+  <button class="profile-submit" type="submit" [disabled]="busy !== null">
+    {{ busy === 'start' ? 'Avvio...' : 'Avvia associazione' }}
+  </button>
+</form>
+
+<div *ngIf="setup as currentSetup" class="totp-setup">
+  <h3>1. Aggiungi l’account nell’app</h3>
+  <p>Apri l’app Authenticator e scansiona il QR code.</p>
+  <figure class="totp-qr" *ngIf="qrCodeDataUrl; else qrCodeLoading">
+    <img [src]="qrCodeDataUrl" alt="QR code per associare l’account NewTech all’app Authenticator">
+    <figcaption>Il QR code contiene il secret personale: non salvarlo né condividerlo.</figcaption>
+  </figure>
+  <ng-template #qrCodeLoading>
+    <p class="qr-loading" *ngIf="!qrCodeError">Generazione QR code...</p>
+  </ng-template>
+  <div class="profile-alert error" role="alert" *ngIf="qrCodeError">{{ qrCodeError }}</div>
+  <p>Se non puoi scansionarlo, inserisci manualmente il codice segreto:</p>
+  <div class="profile-field">
+    <label for="totp-secret">Codice segreto manuale</label>
+    <input id="totp-secret" class="totp-secret" [value]="currentSetup.secret" readonly>
+  </div>
+  <form class="totp-form" [formGroup]="confirmForm" (ngSubmit)="confirm()">
+    <h3>2. Conferma l’associazione</h3>
+    <div class="profile-field">
+      <label for="totp-confirm-code">Codice a 6 cifre</label>
+      <input id="totp-confirm-code" formControlName="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <small class="profile-help" *ngIf="confirmForm.controls.code.touched && confirmForm.controls.code.invalid">Inserisci le 6 cifre mostrate dall’app.</small>
+    </div>
+    <button class="profile-submit" type="submit" [disabled]="busy !== null">
+      {{ busy === 'confirm' ? 'Verifica...' : 'Verifica e associa' }}
+    </button>
+  </form>
+</div>
+
+<section *ngIf="recoveryCodes.length" class="recovery-panel" aria-labelledby="recovery-title">
+  <h3 id="recovery-title">Codici di recupero</h3>
+  <p>Conservali in un luogo sicuro: vengono mostrati soltanto ora e ciascuno è utilizzabile una volta.</p>
+  <ul class="recovery-codes">
+    <li *ngFor="let code of recoveryCodes"><code>{{ code }}</code></li>
+  </ul>
+  <button class="secondary-action" type="button" (click)="downloadRecoveryCodes()">Scarica codici</button>
+</section>
+
+<form *ngIf="profile.totpReady" class="totp-form disable-form" [formGroup]="disableForm" (ngSubmit)="disable()">
+  <h3>Disassocia Authenticator</h3>
+  <p>Per sicurezza sono richiesti la password e un codice Authenticator o di recupero.</p>
+  <div class="profile-field">
+    <label for="totp-disable-password">Password attuale</label>
+    <input id="totp-disable-password" formControlName="currentPassword" type="password" autocomplete="current-password">
+  </div>
+  <div class="profile-field">
+    <label for="totp-disable-code">Codice Authenticator o di recupero</label>
+    <input id="totp-disable-code" formControlName="code" type="text" inputmode="numeric" autocomplete="one-time-code">
+  </div>
+  <button class="danger-action" type="submit" [disabled]="busy !== null">
+    {{ busy === 'disable' ? 'Disassociazione...' : 'Disassocia Authenticator' }}
+  </button>
+</form>

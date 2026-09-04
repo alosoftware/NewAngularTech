@@ -12,6 +12,7 @@ import {
   HistoryPayload,
   LoginPayload,
   LoginResponse,
+  LoginSuccessResponse,
   LogsPayload,
   MenusPayload,
   Organization,
@@ -24,16 +25,21 @@ import {
   ProfilePayload,
   ProfilesPayload,
   ShellData,
+  SecondFactorChallenge,
   TestUiItem,
   TestUiOption,
   TestUiPayload,
+  TotpConfirmationPayload,
+  TotpSetupPayload,
   VersionsPayload,
   UserPayload,
   UsersPayload
 } from '../models/portal.models';
 
 const PORTAL_API_KEY = '5a5c1133c64470ac5d725031a7ef325b';
-const BACKEND_BASE_URL = 'http://localhost:9090/NewTech';
+const BACKEND_BASE_URL = location.port === '4200'
+  ? 'http://localhost:9090/NewTech'
+  : new URL('.', document.baseURI).toString().replace(/\/$/, '');
 const PORTAL_BASE_URL = `${BACKEND_BASE_URL}/restapi/portal`;
 
 @Injectable({
@@ -44,6 +50,14 @@ export class ApiService {
 
   login(payload: LoginPayload): Observable<LoginResponse> {
     return this.post<LoginResponse>('login', { ...payload });
+  }
+
+  verifySecondFactor(challengeToken: string, code: string): Observable<LoginSuccessResponse> {
+    return this.post<LoginSuccessResponse>('login', { action: 'verify', challengeToken, code });
+  }
+
+  resendSecondFactor(challengeToken: string): Observable<SecondFactorChallenge> {
+    return this.post<SecondFactorChallenge>('login', { action: 'resend', challengeToken });
   }
 
   passwordRecoveryChoices(): Observable<PasswordRecoveryChoice[]> {
@@ -236,6 +250,18 @@ export class ApiService {
 
   saveProfileLoginMethod(token: string, payload: Record<string, unknown>): Observable<ProfilePayload> {
     return this.post<ProfilePayload>('profile', { token, action: 'saveLoginMethod', ...payload });
+  }
+
+  beginTotpSetup(token: string, currentPassword: string): Observable<TotpSetupPayload> {
+    return this.post<TotpSetupPayload>('profile', { token, action: 'beginTotpSetup', currentPassword });
+  }
+
+  confirmTotpSetup(token: string, code: string): Observable<TotpConfirmationPayload> {
+    return this.post<TotpConfirmationPayload>('profile', { token, action: 'confirmTotpSetup', code });
+  }
+
+  disableTotp(token: string, currentPassword: string, code: string): Observable<ProfilePayload> {
+    return this.post<ProfilePayload>('profile', { token, action: 'disableTotp', currentPassword, code });
   }
 
   saveProfilePhoto(token: string, photoData: string): Observable<ProfilePayload> {

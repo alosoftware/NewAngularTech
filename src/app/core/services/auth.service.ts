@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
-import { LoginResponse, Preferences, ShellData, VersionsPayload } from '../models/portal.models';
+import { LoginResponse, LoginSuccessResponse, Preferences, SecondFactorChallenge, ShellData, VersionsPayload } from '../models/portal.models';
 import { ApiService } from './api.service';
 import { menuUrlToRoute, routeAllowedByMenu } from '../utils/menu-routing.util';
 
@@ -11,7 +11,7 @@ export class AuthService {
   private readonly api = inject(ApiService);
   private readonly tokenKey = 'newtech.portal.token';
   private readonly passwordChangeKey = 'newtech.portal.mustChangePassword';
-  private readonly tokenState = signal<string | null>(localStorage.getItem(this.tokenKey));
+  private readonly tokenState = signal<string | null>(this.readStoredToken());
   private readonly shellState = signal<ShellData | null>(null);
   private readonly passwordChangeState = signal(localStorage.getItem(this.passwordChangeKey) === 'true');
 
@@ -58,8 +58,20 @@ export class AuthService {
     return token;
   }
 
-  login(login: string, password: string): Observable<ShellData> {
-    return this.api.login({ login, password }).pipe(map((response) => this.applyLogin(response)));
+  login(login: string, password: string): Observable<ShellData | SecondFactorChallenge> {
+    return this.api.login({ login, password }).pipe(
+      map((response) => this.isSecondFactorChallenge(response) ? response : this.applyLogin(response))
+    );
+  }
+
+  verifySecondFactor(challengeToken: string, code: string): Observable<ShellData> {
+    return this.api.verifySecondFactor(challengeToken, code).pipe(
+      map((response) => this.applyLogin(response))
+    );
+  }
+
+  resendSecondFactor(challengeToken: string): Observable<SecondFactorChallenge> {
+    return this.api.resendSecondFactor(challengeToken);
   }
 
   restoreSession(): Observable<ShellData | null> {
@@ -128,7 +140,11 @@ export class AuthService {
     localStorage.setItem(this.tokenKey, token);
   }
 
-  private applyLogin(response: LoginResponse): ShellData {
+  private isSecondFactorChallenge(response: LoginResponse): response is SecondFactorChallenge {
+    return 'requiresSecondFactor' in response && response.requiresSecondFactor === true;
+  }
+
+  private applyLogin(response: LoginSuccessResponse): ShellData {
     const shell: ShellData = {
       user: response.user,
       preferences: response.preferences,
@@ -158,5 +174,14 @@ export class AuthService {
     this.shellState.set(null);
     localStorage.removeItem(this.tokenKey);
     this.setMustChangePassword(false);
+  }
+
+  private readStoredToken(): string | null {
+    const token = localStorage.getItem(this.tokenKey);
+    if (!token || token === 'undefined' || token === 'null') {
+      localStorage.removeItem(this.tokenKey);
+      return null;
+    }
+    return token;
   }
 }

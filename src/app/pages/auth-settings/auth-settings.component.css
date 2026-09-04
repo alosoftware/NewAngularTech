@@ -60,6 +60,10 @@
   text-decoration: none;
 }
 
+.authenticator-card {
+  align-self: start;
+}
+
 @media (max-width: 840px) {
   .profile-security-grid {
     grid-template-columns: 1fr;

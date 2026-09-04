@@ -6,10 +6,11 @@ import { finalize } from 'rxjs';
 import { ProfilePayload } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { TotpManagerComponent } from '../../shared/totp-manager/totp-manager.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TotpManagerComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -95,6 +96,11 @@ export class ProfileComponent implements OnInit {
       this.api.saveProfileLoginMethod(this.auth.requireToken(), this.accessForm.getRawValue()),
       'Modalita di accesso aggiornata.'
     );
+  }
+
+  onTotpProfileChange(payload: ProfilePayload): void {
+    this.applyPayload(payload);
+    this.activeTab = 'access';
   }
 
   onPhotoSelected(event: Event): void {

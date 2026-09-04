@@ -60,14 +60,8 @@
         </form>
       </article>
 
-      <article class="card profile-card">
-        <h2>Google / Microsoft Authenticator</h2>
-        <p>{{ vm.totpReady ? 'Authenticator associato e confermato.' : 'Authenticator non ancora associato.' }}</p>
-        <div class="profile-field">
-          <label>Stato associazione</label>
-          <input [value]="vm.totpReady ? 'Associato e verificato' : 'Da configurare'" readonly>
-        </div>
-        <small class="profile-help">Il metodo "Password + Authenticator" e disponibile solo dopo l'associazione.</small>
+      <article class="card profile-card authenticator-card">
+        <app-totp-manager [profile]="vm" (profileChange)="onTotpProfileChange($event)"></app-totp-manager>
       </article>
     </div>
   </section>

@@ -29,7 +29,7 @@
             <th [attr.aria-sort]="ariaSort('vatNumber')"><span class="organizations-sortable-heading">Partita IVA <app-table-sort-button column="vatNumber" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
             <th [attr.aria-sort]="ariaSort('email')"><span class="organizations-sortable-heading">Email <app-table-sort-button column="email" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
             <th [attr.aria-sort]="ariaSort('status')"><span class="organizations-sortable-heading">Stato <app-table-sort-button column="status" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
-            <th aria-label="Azioni"></th>
+            <th>Azioni</th>
           </tr>
         </thead>
         <tbody>

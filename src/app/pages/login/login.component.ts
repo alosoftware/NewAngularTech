@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { PasswordRecoveryChoice } from '../../core/models/portal.models';
+import { PasswordRecoveryChoice, SecondFactorChallenge } from '../../core/models/portal.models';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -29,6 +29,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     otp: ['', Validators.required]
   });
 
+  readonly secondFactorForm = this.fb.nonNullable.group({
+    code: ['', [Validators.required, Validators.minLength(6)]]
+  });
+
   loading = false;
   error = '';
   showPassword = false;
@@ -40,6 +44,13 @@ export class LoginComponent implements OnInit, OnDestroy {
   canResend = false;
   resendSeconds = 0;
   private resendTimer: ReturnType<typeof setInterval> | null = null;
+  secondFactorChallenge: SecondFactorChallenge | null = null;
+  secondFactorLoading = false;
+  secondFactorError = '';
+  secondFactorMessage = '';
+  secondFactorCanResend = false;
+  secondFactorResendSeconds = 0;
+  private secondFactorResendTimer: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
     if (this.auth.hasToken()) {
@@ -53,6 +64,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopResendTimer();
+    this.stopSecondFactorResendTimer();
   }
 
   openRecovery(): void {
@@ -146,12 +158,104 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loading = false;
       })
     ).subscribe({
-      next: () => {
-        this.router.navigate([this.auth.mustChangePassword() ? '/cambio-password-obbligatorio' : '/dashboard']);
+      next: (result) => {
+        if ('requiresSecondFactor' in result && result.requiresSecondFactor) {
+          this.secondFactorChallenge = result;
+          this.form.controls.password.reset();
+          this.secondFactorForm.reset({ code: '' });
+          this.startSecondFactorResendTimer(this.isEmailSecondFactor ? 30 : 0);
+          return;
+        }
+        this.navigateAfterLogin();
       },
       error: (err: Error) => {
         this.error = err.message || 'Accesso non riuscito.';
       }
     });
+  }
+
+  get isEmailSecondFactor(): boolean {
+    return this.secondFactorChallenge?.method === 'EMAIL_OTP'
+      || this.secondFactorChallenge?.method === 'PASSWORD_EMAIL_OTP';
+  }
+
+  submitSecondFactor(): void {
+    const challenge = this.secondFactorChallenge;
+    if (!challenge || this.secondFactorForm.invalid || this.secondFactorLoading) {
+      this.secondFactorForm.markAllAsTouched();
+      this.secondFactorError = 'Inserisci il codice di verifica.';
+      return;
+    }
+
+    this.secondFactorLoading = true;
+    this.secondFactorError = '';
+    this.secondFactorMessage = '';
+    this.auth.verifySecondFactor(challenge.challengeToken, this.secondFactorForm.controls.code.value.trim()).pipe(
+      finalize(() => this.secondFactorLoading = false)
+    ).subscribe({
+      next: () => this.navigateAfterLogin(),
+      error: (err: Error) => {
+        this.secondFactorError = err.message || 'Il codice non è valido o è scaduto.';
+      }
+    });
+  }
+
+  resendSecondFactor(): void {
+    const challenge = this.secondFactorChallenge;
+    if (!challenge || !this.isEmailSecondFactor || !this.secondFactorCanResend || this.secondFactorLoading) {
+      return;
+    }
+
+    this.secondFactorLoading = true;
+    this.secondFactorError = '';
+    this.secondFactorMessage = '';
+    this.auth.resendSecondFactor(challenge.challengeToken).pipe(
+      finalize(() => this.secondFactorLoading = false)
+    ).subscribe({
+      next: (updatedChallenge) => {
+        this.secondFactorChallenge = updatedChallenge;
+        this.secondFactorMessage = 'Nuovo codice inviato.';
+        this.startSecondFactorResendTimer(30);
+      },
+      error: (err: Error) => {
+        this.secondFactorError = err.message || 'Non è stato possibile inviare un nuovo codice.';
+      }
+    });
+  }
+
+  cancelSecondFactor(): void {
+    this.stopSecondFactorResendTimer();
+    this.secondFactorChallenge = null;
+    this.secondFactorForm.reset({ code: '' });
+    this.form.controls.password.reset();
+    this.secondFactorError = '';
+    this.secondFactorMessage = '';
+  }
+
+  private startSecondFactorResendTimer(seconds: number): void {
+    this.stopSecondFactorResendTimer();
+    this.secondFactorResendSeconds = Math.max(0, seconds);
+    this.secondFactorCanResend = this.secondFactorResendSeconds === 0;
+    if (this.secondFactorCanResend) {
+      return;
+    }
+    this.secondFactorResendTimer = setInterval(() => {
+      this.secondFactorResendSeconds--;
+      if (this.secondFactorResendSeconds <= 0) {
+        this.stopSecondFactorResendTimer();
+        this.secondFactorCanResend = true;
+      }
+    }, 1000);
+  }
+
+  private stopSecondFactorResendTimer(): void {
+    if (this.secondFactorResendTimer) {
+      clearInterval(this.secondFactorResendTimer);
+      this.secondFactorResendTimer = null;
+    }
+  }
+
+  private navigateAfterLogin(): void {
+    this.router.navigate([this.auth.mustChangePassword() ? '/cambio-password-obbligatorio' : '/dashboard']);
   }
 }

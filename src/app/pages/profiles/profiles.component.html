@@ -30,7 +30,7 @@
             <th [attr.aria-sort]="ariaSort('menuCount')"><span class="profiles-sortable-heading">Menu <app-table-sort-button column="menuCount" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
             <th [attr.aria-sort]="ariaSort('userCount')"><span class="profiles-sortable-heading">Utenti <app-table-sort-button column="userCount" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
             <th [attr.aria-sort]="ariaSort('status')"><span class="profiles-sortable-heading">Stato <app-table-sort-button column="status" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
-            <th aria-label="Azioni"></th>
+            <th>Azioni</th>
           </tr>
         </thead>
         <tbody>

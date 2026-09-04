@@ -15,6 +15,7 @@
       </div>
 
       <ng-container *ngIf="recoveryStep === 'login'; else recoveryPanel">
+      <ng-container *ngIf="!secondFactorChallenge; else secondFactorPanel">
       <h2>Bentornato</h2>
       <p class="intro">Accedi al tuo spazio di lavoro con le credenziali personali.</p>
 
@@ -50,6 +51,43 @@
           {{ loading ? 'Accesso in corso...' : 'Accedi' }}
         </button>
       </form>
+      </ng-container>
+
+      <ng-template #secondFactorPanel>
+        <section class="second-factor-panel" aria-live="polite">
+          <button class="back-button" type="button" (click)="cancelSecondFactor()" [disabled]="secondFactorLoading" aria-label="Torna alla pagina di login">← Torna al login</button>
+          <div class="recovery-icon" aria-hidden="true">⌁</div>
+          <h2>Verifica l'accesso</h2>
+          <p class="intro" *ngIf="isEmailSecondFactor">
+            Abbiamo inviato un codice a <strong>{{ secondFactorChallenge?.maskedDestination }}</strong>. Scade tra 5 minuti.
+          </p>
+          <p class="intro" *ngIf="!isEmailSecondFactor">
+            Inserisci il codice mostrato dall'app Authenticator oppure un codice di recupero.
+          </p>
+
+          <div class="alert" *ngIf="secondFactorError" role="alert">
+            <i>!</i><span>{{ secondFactorError }}</span>
+          </div>
+          <div class="status-message" *ngIf="secondFactorMessage" role="status">{{ secondFactorMessage }}</div>
+
+          <form [formGroup]="secondFactorForm" (ngSubmit)="submitSecondFactor()">
+            <div class="field">
+              <label for="second-factor-code">{{ isEmailSecondFactor ? 'Codice ricevuto via email' : 'Codice Authenticator o di recupero' }}</label>
+              <div class="input-wrap">
+                <input id="second-factor-code" class="otp-input" type="text" inputmode="numeric" formControlName="code"
+                  maxlength="14" placeholder="Inserisci il codice" autocomplete="one-time-code" autofocus>
+              </div>
+            </div>
+            <button class="login-button" type="submit" [disabled]="secondFactorLoading">
+              {{ secondFactorLoading ? 'Verifica in corso...' : 'Verifica e accedi' }}
+            </button>
+            <button *ngIf="isEmailSecondFactor" class="resend-button" type="button" (click)="resendSecondFactor()"
+              [disabled]="secondFactorLoading || !secondFactorCanResend">
+              {{ secondFactorCanResend ? 'Invia un nuovo codice' : 'Nuovo invio tra ' + secondFactorResendSeconds + ' s' }}
+            </button>
+          </form>
+        </section>
+      </ng-template>
       </ng-container>
 
       <ng-template #recoveryPanel>

@@ -125,6 +125,17 @@
   font-weight: 700;
 }
 
+.status-message {
+  margin: 0 0 20px;
+  padding: 12px 13px;
+  border: 1px solid #bfe8d0;
+  border-radius: 10px;
+  background: #effbf4;
+  color: #237044;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .field {
   display: grid;
   gap: 8px;
@@ -224,6 +235,10 @@
 }
 
 .recovery-panel {
+  min-height: 420px;
+}
+
+.second-factor-panel {
   min-height: 420px;
 }
 

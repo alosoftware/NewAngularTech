@@ -10,6 +10,16 @@ export interface LoginPayload {
   password: string;
 }
 
+export type SecondFactorMethod = 'EMAIL_OTP' | 'PASSWORD_EMAIL_OTP' | 'PASSWORD_TOTP';
+
+export interface SecondFactorChallenge {
+  requiresSecondFactor: true;
+  challengeToken: string;
+  method: SecondFactorMethod;
+  maskedDestination?: string;
+  expiresInSeconds: number;
+}
+
 export interface PortalUser {
   id: string;
   email: string;
@@ -75,10 +85,12 @@ export interface ShellData {
   mustChangePassword?: boolean;
 }
 
-export interface LoginResponse extends ShellData {
+export interface LoginSuccessResponse extends ShellData {
   token: string;
   mustChangePassword: boolean;
 }
+
+export type LoginResponse = LoginSuccessResponse | SecondFactorChallenge;
 
 export interface PasswordRecoveryChoice {
   id: number;
@@ -470,4 +482,14 @@ export interface ProfilePayload {
   hasPhoto?: boolean;
   token?: string;
   mustChangePassword?: boolean;
+}
+
+export interface TotpSetupPayload {
+  secret: string;
+  otpauthUri: string;
+}
+
+export interface TotpConfirmationPayload {
+  totpReady: boolean;
+  recoveryCodes: string[];
 }

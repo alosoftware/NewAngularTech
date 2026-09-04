@@ -22,6 +22,10 @@
   padding: 28px;
 }
 
+.authenticator-card {
+  align-self: start;
+}
+
 .profile-actions {
   display: flex;
   justify-content: flex-end;

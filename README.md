@@ -2,6 +2,22 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.1.7.
 
+## Repository dei sorgenti
+
+Il frontend Angular e il backend Java/NetBeans sono mantenuti in due progetti separati:
+
+| Componente | Directory sorgente |
+| --- | --- |
+| Frontend Angular | `/Users/fabiocardarola/Documents/ProgettiAngular/NewAngularTech` |
+| Backend Java/NetBeans | `/Users/fabiocardarola/Documents/ProgettiJakarta/NewTech` |
+
+Le modifiche al codice Angular devono essere effettuate esclusivamente nel progetto
+`NewAngularTech`. Non modificare come sorgente frontend eventuali file Angular compilati,
+bundle JavaScript o risorse statiche presenti nel progetto Java/NetBeans.
+
+Le modifiche al codice Java, alla configurazione NetBeans e alle risorse specifiche del
+backend devono invece essere effettuate esclusivamente nel progetto `NewTech`.
+
 ## Development server
 
 To start a local development server, run:

@@ -1,0 +1,131 @@
+:host {
+  display: block;
+}
+
+.profile-help {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.totp-form,
+.totp-setup,
+.recovery-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.totp-form .profile-submit {
+  justify-self: start;
+}
+
+.totp-setup h3,
+.recovery-panel h3,
+.disable-form h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.totp-setup p,
+.recovery-panel p,
+.disable-form p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.totp-secret {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+.totp-qr {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 16px;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 72%);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.totp-qr img {
+  display: block;
+  width: 256px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.totp-qr figcaption {
+  max-width: 300px;
+  color: #596579;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.qr-loading {
+  font-size: 0.9rem;
+}
+
+.recovery-panel {
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 65%);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary), transparent 94%);
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.recovery-codes code {
+  font-size: 0.92rem;
+}
+
+.secondary-action,
+.danger-action {
+  justify-self: start;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.secondary-action {
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  background: transparent;
+}
+
+.danger-action {
+  color: #b42318;
+  border: 1px solid #f1a7a0;
+  background: #fff4f2;
+}
+
+.secondary-action:disabled,
+.danger-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.disable-form {
+  padding-top: 20px;
+  border-top: 1px solid var(--border, #d8deea);
+}
+
+@media (max-width: 560px) {
+  .recovery-codes {
+    grid-template-columns: 1fr;
+  }
+}

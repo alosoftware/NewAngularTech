@@ -26,7 +26,7 @@
           <th [attr.aria-sort]="ariaSort('accessLevel')"><span class="menus-sortable-heading">Accesso <app-table-sort-button column="accessLevel" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
           <th [attr.aria-sort]="ariaSort('displayOrder')"><span class="menus-sortable-heading">Ordine <app-table-sort-button column="displayOrder" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
           <th [attr.aria-sort]="ariaSort('status')"><span class="menus-sortable-heading">Stato <app-table-sort-button column="status" [activeColumn]="sortField" [direction]="sortDirection" (sortChange)="toggleSort($event)" /></span></th>
-          <th aria-label="Azioni"></th>
+          <th>Azioni</th>
         </tr></thead>
         <tbody>
           <tr *ngFor="let row of payload.items">
